@@ -11,10 +11,10 @@ import { WithdrawButton } from "@/components/booking/withdraw-button";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { requireUser } from "@/server/auth/session";
-import { getBookingDeps } from "@/server/bookings/deps";
 import { getGuestBooking } from "@/server/bookings/queries";
 import { prisma } from "@/server/db";
-import { krwToUsdCents } from "@/server/payments/fx";
+import { getFxSource, krwToUsdCents } from "@/server/payments/fx";
+import { getPaymentProvider, type PaymentProvider } from "@/server/payments/provider";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/bookings/[id]">): Promise<Metadata> {
   const { locale } = await params;
@@ -106,13 +106,25 @@ async function BookingDetail({ params }: { params: PageProps<"/[locale]/bookings
 
 async function Payment({ bookingId, totalKrw }: { bookingId: string; totalKrw: number }) {
   const format = await getFormatter();
-  const deps = getBookingDeps();
-  const provider = deps.provider.name;
+  // Production without PayPal keys throws here: show a notice instead of failing the whole page.
+  let provider: PaymentProvider["name"];
+  try {
+    provider = getPaymentProvider().name;
+  } catch (e) {
+    console.error("Payment provider unavailable:", e instanceof Error ? e.message : "unknown error");
+    const t = await getTranslations("booking.pay");
+    return (
+      <section data-testid="pay-panel" className="flex flex-col gap-3 rounded-md border p-4">
+        <h2 className="text-lg font-semibold">{t("heading")}</h2>
+        <p role="alert" className="text-sm text-destructive">{t("unavailable")}</p>
+      </section>
+    );
+  }
 
   // Display estimate only, with the same rounding the order uses; the order is priced on the server.
   let usdText: string | null = null;
   try {
-    const cents = krwToUsdCents(totalKrw, await deps.fx.krwPerUsd());
+    const cents = krwToUsdCents(totalKrw, await getFxSource().krwPerUsd());
     usdText = format.number(cents / 100, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   } catch (e) {
     console.error("FX estimate unavailable:", e instanceof Error ? e.message : "unknown error");

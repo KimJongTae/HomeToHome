@@ -21,7 +21,8 @@ export type SettleInput = {
 };
 
 export type SettleResult = "CONFIRMED" | "ALREADY_CONFIRMED" | "REFUNDED" | "REJECTED";
-export type CaptureOutcome = SettleResult | "NOT_COMPLETED";
+/** EXPIRED: the booking was no longer payable (deadline passed, withdrawn...); nothing was captured. */
+export type CaptureOutcome = SettleResult | "NOT_COMPLETED" | "EXPIRED";
 
 /**
  * Payment.status values: CREATED -> CAPTURED -> (REFUNDED), or CREATED -> FAILED
@@ -29,6 +30,8 @@ export type CaptureOutcome = SettleResult | "NOT_COMPLETED";
  * Refund.status: PROCESSING (written before the provider call), FAILED, or the provider's status.
  */
 const CAPTURE_COMPLETED_EVENT = "PAYMENT.CAPTURE.COMPLETED";
+/** An unprocessed WebhookEvent older than this is treated as abandoned and reprocessed. */
+export const WEBHOOK_STALE_MS = 5 * 60_000;
 
 function clockOf(b: {
   status: BookingClock["status"];
@@ -128,7 +131,12 @@ export async function capturePaymentOrder(
 ): Promise<{ outcome: CaptureOutcome }> {
   const payment = await db.payment.findUnique({
     where: { providerOrderId: orderId },
-    include: { booking: { select: { guestId: true } }, refunds: { where: { reason: "LATE_PAYMENT" }, select: { id: true } } },
+    include: {
+      booking: {
+        select: { guestId: true, status: true, hostResponseDeadline: true, paymentDeadline: true, checkOut: true },
+      },
+      refunds: { where: { reason: "LATE_PAYMENT" }, select: { id: true } },
+    },
   });
   if (!payment) throw new BookingError("NOT_FOUND");
   if (payment.booking.guestId !== guestUserId) throw new BookingError("FORBIDDEN");
@@ -139,6 +147,11 @@ export async function capturePaymentOrder(
     return { outcome: payment.refunds.length > 0 ? "REFUNDED" : "ALREADY_CONFIRMED" };
   }
   if (payment.status === "FAILED") return { outcome: "REJECTED" };
+
+  // Do not take money for a booking that can no longer be confirmed (the PayPal window stayed open
+  // past the deadline, or the guest withdrew): the capture would only be refunded, minus fees.
+  // A capture that still completes on PayPal's side is refunded via the webhook (settleCapture).
+  if (effectiveStatus(clockOf(payment.booking), now) !== "AWAITING_PAYMENT") return { outcome: "EXPIRED" };
 
   let result;
   try {
@@ -401,10 +414,24 @@ export async function handlePayPalWebhook(
 
   const provider = deps.provider.name;
   const inserted = await db.webhookEvent.createMany({
-    data: [{ provider, eventId: ev.eventId, payload: toJson(ev.raw) }],
+    data: [{ provider, eventId: ev.eventId, payload: toJson(ev.raw), receivedAt: now }],
     skipDuplicates: true,
   });
-  if (inserted.count === 0) return { status: 200 }; // already received
+  if (inserted.count === 0) {
+    // Already received. A row never marked processed and older than the stale window means an
+    // earlier attempt died mid-way (no 500 cleanup ran): claim it atomically and process again.
+    // settleCapture is idempotent under the Booking row lock, so reprocessing is safe.
+    const claimed = await db.webhookEvent.updateMany({
+      where: {
+        provider,
+        eventId: ev.eventId,
+        processedAt: null,
+        receivedAt: { lt: new Date(now.getTime() - WEBHOOK_STALE_MS) },
+      },
+      data: { receivedAt: now },
+    });
+    if (claimed.count === 0) return { status: 200 }; // processed, or another delivery is on it
+  }
 
   try {
     let result: string;

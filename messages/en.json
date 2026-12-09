@@ -424,8 +424,10 @@
         "ALREADY_CONFIRMED": "This booking is already paid and confirmed.",
         "REFUNDED": "Your payment arrived after the booking expired, so it was refunded in full.",
         "NOT_COMPLETED": "The payment was not completed. Please try again.",
-        "REJECTED": "We could not accept this payment. Please contact support."
-      }
+        "REJECTED": "We could not accept this payment. Please contact support.",
+        "EXPIRED": "This booking can no longer be paid (the payment deadline passed or it was withdrawn). You were not charged."
+      },
+      "unavailable": "Payments are temporarily unavailable. Please try again later."
     },
     "status": {
       "REQUESTED": "Waiting for host",

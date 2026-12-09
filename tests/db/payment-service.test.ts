@@ -200,13 +200,54 @@ describe("capturePaymentOrder", () => {
   });
 });
 
+/** Captures the order directly at the fake provider (PayPal completed it) and returns the settle input. */
+async function captureAtProvider(fake: PaymentProvider, orderId: string) {
+  const cap = await fake.captureOrder({ orderId, paymentId: "x" });
+  return { orderId, captureId: cap.captureId!, currency: "USD", value: "1700.00", raw: cap.raw };
+}
+
+describe("capture of a booking that is no longer payable (EXPIRED)", () => {
+  it("after the payment deadline: EXPIRED, provider not called, nothing written or notified", async () => {
+    const s = await seedApproved();
+    let captures = 0;
+    const { deps, notifier, fake } = mkDeps({ captureOverride: () => { captures++; return {}; } });
+    const { orderId } = await createPaymentOrder(db, s.guestId, s.bookingId, NOW, deps);
+    const r = await capturePaymentOrder(db, s.guestId, orderId, AFTER_DEADLINE, deps);
+    expect(r.outcome).toBe("EXPIRED");
+    expect(captures).toBe(0);
+    expect(fake.refunds).toEqual([]);
+    expect((await db.payment.findUniqueOrThrow({ where: { providerOrderId: orderId } })).status).toBe("CREATED");
+    expect(await db.refund.count()).toBe(0);
+    expect(notifier.calls).toEqual([]);
+  });
+
+  it("after the guest withdrew: EXPIRED, provider not called", async () => {
+    const s = await seedApproved();
+    let captures = 0;
+    const { deps, fake } = mkDeps({ captureOverride: () => { captures++; return {}; } });
+    const { orderId } = await createPaymentOrder(db, s.guestId, s.bookingId, NOW, deps);
+    await withdrawBooking(db, s.guestId, s.bookingId, NOW, { notifier: createRecordingNotifier() });
+    expect((await capturePaymentOrder(db, s.guestId, orderId, NOW, deps)).outcome).toBe("EXPIRED");
+    expect(captures).toBe(0);
+    expect(fake.refunds).toEqual([]);
+    expect(await bookingStatus(s.bookingId)).toBe("CANCELLED");
+  });
+
+  it("already-settled payments keep their outcome after the deadline (early returns first)", async () => {
+    const s = await seedApproved();
+    const { deps } = mkDeps();
+    const { orderId } = await createPaymentOrder(db, s.guestId, s.bookingId, NOW, deps);
+    expect((await capturePaymentOrder(db, s.guestId, orderId, NOW, deps)).outcome).toBe("CONFIRMED");
+    expect((await capturePaymentOrder(db, s.guestId, orderId, AFTER_DEADLINE, deps)).outcome).toBe("ALREADY_CONFIRMED");
+  });
+});
+
 describe("late payment auto refund (Review Focus 2)", () => {
-  it("capture after the deadline: REFUNDED, booking EXPIRED_UNPAID, one PG refund", async () => {
+  it("capture completed at PayPal after the deadline: settle REFUNDED, booking EXPIRED_UNPAID, one PG refund", async () => {
     const s = await seedApproved();
     const { deps, notifier, fake } = mkDeps();
     const { orderId } = await createPaymentOrder(db, s.guestId, s.bookingId, NOW, deps);
-    const r = await capturePaymentOrder(db, s.guestId, orderId, AFTER_DEADLINE, deps);
-    expect(r.outcome).toBe("REFUNDED");
+    expect(await settleCapture(db, await captureAtProvider(fake, orderId), AFTER_DEADLINE, deps)).toBe("REFUNDED");
     expect(await bookingStatus(s.bookingId)).toBe("EXPIRED_UNPAID");
     const p = await db.payment.findUniqueOrThrow({ where: { providerOrderId: orderId }, include: { refunds: true } });
     expect(p.status).toBe("REFUNDED");
@@ -235,8 +276,7 @@ describe("late payment auto refund (Review Focus 2)", () => {
     const { deps, notifier, fake } = mkDeps();
     const { orderId } = await createPaymentOrder(db, s.guestId, s.bookingId, NOW, deps);
     await withdrawBooking(db, s.guestId, s.bookingId, NOW, { notifier: createRecordingNotifier() });
-    const r = await capturePaymentOrder(db, s.guestId, orderId, NOW, deps);
-    expect(r.outcome).toBe("REFUNDED");
+    expect(await settleCapture(db, await captureAtProvider(fake, orderId), NOW, deps)).toBe("REFUNDED");
     expect(await bookingStatus(s.bookingId)).toBe("CANCELLED");
     expect(fake.refunds).toHaveLength(1);
     expect(await db.refund.count()).toBe(1);
@@ -288,7 +328,7 @@ describe("late payment auto refund (Review Focus 2)", () => {
     };
     const { deps, notifier } = mkDeps({}, provider);
     const { orderId } = await createPaymentOrder(db, s.guestId, s.bookingId, NOW, deps);
-    expect((await capturePaymentOrder(db, s.guestId, orderId, AFTER_DEADLINE, deps)).outcome).toBe("REFUNDED");
+    expect(await settleCapture(db, await captureAtProvider(base, orderId), AFTER_DEADLINE, deps)).toBe("REFUNDED");
     const p = await db.payment.findUniqueOrThrow({ where: { providerOrderId: orderId }, include: { refunds: true } });
     expect(p.status).toBe("REFUNDED");
     expect(p.refunds).toHaveLength(1);
@@ -306,7 +346,9 @@ describe("late payment auto refund (Review Focus 2)", () => {
     };
     const { deps, notifier } = mkDeps({}, provider);
     const { orderId } = await createPaymentOrder(db, s.guestId, s.bookingId, NOW, deps);
-    await expect(capturePaymentOrder(db, s.guestId, orderId, AFTER_DEADLINE, deps)).rejects.toThrow(/CANCELLED/);
+    await expect(
+      settleCapture(db, await captureAtProvider(base, orderId), AFTER_DEADLINE, deps),
+    ).rejects.toThrow(/CANCELLED/);
     const p = await db.payment.findUniqueOrThrow({ where: { providerOrderId: orderId }, include: { refunds: true } });
     expect(p.status).toBe("CAPTURED");
     expect(p.refunds.map((r) => r.status)).toEqual(["FAILED"]);
@@ -455,6 +497,76 @@ describe("handlePayPalWebhook", () => {
     expect(evs.map((e) => e.eventId)).toEqual(["WH-a", "WH-b", "WH-c"]);
     expect(evs.every((e) => e.processedAt !== null && e.result !== null)).toBe(true);
     expect(await bookingStatus(s.bookingId)).toBe("AWAITING_PAYMENT");
+  });
+
+  it("late capture via webhook (after the deadline): auto refund, booking EXPIRED_UNPAID", async () => {
+    const s = await seedApproved();
+    const { deps: d0, fake } = mkDeps();
+    const { orderId } = await createPaymentOrder(db, s.guestId, s.bookingId, NOW, d0);
+    const cap = await fake.captureOrder({ orderId, paymentId: "x" });
+    const event: WebhookCapture = {
+      eventId: "WH-LATE", eventType: "PAYMENT.CAPTURE.COMPLETED", orderId,
+      captureId: cap.captureId, currency: "USD", value: "1700.00", raw: {},
+    };
+    const { deps, notifier, base } = webhookDeps(event);
+    expect((await handlePayPalWebhook(db, new Headers(), "{}", AFTER_DEADLINE, deps)).status).toBe(200);
+    expect(await bookingStatus(s.bookingId)).toBe("EXPIRED_UNPAID");
+    expect(base.refunds).toHaveLength(1);
+    expect((await db.payment.findUniqueOrThrow({ where: { providerOrderId: orderId } })).status).toBe("REFUNDED");
+    expect((await db.webhookEvent.findFirstOrThrow()).result).toBe("REFUNDED");
+    expect(notifier.calls.map((c) => c.kind)).toEqual(["BOOKING_EXPIRED", "LATE_PAYMENT_REFUNDED"]);
+  });
+
+  describe("stale unprocessed WebhookEvent (process died after the insert)", () => {
+    async function seedStale(receivedAt: Date) {
+      const s = await seedApproved();
+      const { deps: d0, fake } = mkDeps();
+      const { orderId } = await createPaymentOrder(db, s.guestId, s.bookingId, NOW, d0);
+      const cap = await fake.captureOrder({ orderId, paymentId: "x" });
+      const event: WebhookCapture = {
+        eventId: "WH-STALE", eventType: "PAYMENT.CAPTURE.COMPLETED", orderId,
+        captureId: cap.captureId, currency: "USD", value: "1700.00", raw: {},
+      };
+      await db.webhookEvent.create({
+        data: { provider: "fake", eventId: "WH-STALE", payload: {}, receivedAt, processedAt: null },
+      });
+      return { s, event, orderId };
+    }
+
+    it("older than 5 minutes: the redelivery reprocesses it (late capture -> refund)", async () => {
+      const { s, event, orderId } = await seedStale(new Date(AFTER_DEADLINE.getTime() - 6 * 60_000));
+      const { deps, notifier, base } = webhookDeps(event);
+      expect((await handlePayPalWebhook(db, new Headers(), "{}", AFTER_DEADLINE, deps)).status).toBe(200);
+      expect(await bookingStatus(s.bookingId)).toBe("EXPIRED_UNPAID");
+      expect(base.refunds).toHaveLength(1);
+      expect((await db.payment.findUniqueOrThrow({ where: { providerOrderId: orderId } })).status).toBe("REFUNDED");
+      const evs = await db.webhookEvent.findMany();
+      expect(evs).toHaveLength(1);
+      expect(evs[0]!.result).toBe("REFUNDED");
+      expect(evs[0]!.processedAt?.toISOString()).toBe(AFTER_DEADLINE.toISOString());
+      expect(notifier.calls.map((c) => c.kind)).toEqual(["BOOKING_EXPIRED", "LATE_PAYMENT_REFUNDED"]);
+
+      // Processed now: a further redelivery does nothing.
+      expect((await handlePayPalWebhook(db, new Headers(), "{}", AFTER_DEADLINE, deps)).status).toBe(200);
+      expect(base.refunds).toHaveLength(1);
+    });
+
+    it("older than 5 minutes, before the deadline: the redelivery confirms the booking", async () => {
+      const { s, event } = await seedStale(new Date(NOW.getTime() - 10 * 60_000));
+      const { deps } = webhookDeps(event);
+      expect((await handlePayPalWebhook(db, new Headers(), "{}", NOW, deps)).status).toBe(200);
+      expect(await bookingStatus(s.bookingId)).toBe("CONFIRMED");
+      expect(await db.payout.count()).toBe(3);
+    });
+
+    it("younger than 5 minutes: 200 without processing (another delivery may still be on it)", async () => {
+      const { s, event } = await seedStale(new Date(NOW.getTime() - 60_000));
+      const { deps, notifier } = webhookDeps(event);
+      expect((await handlePayPalWebhook(db, new Headers(), "{}", NOW, deps)).status).toBe(200);
+      expect(await bookingStatus(s.bookingId)).toBe("AWAITING_PAYMENT");
+      expect((await db.webhookEvent.findFirstOrThrow()).processedAt).toBeNull();
+      expect(notifier.calls).toEqual([]);
+    });
   });
 
   it("processing error: 500 and the WebhookEvent row is removed so the retry starts over", async () => {
