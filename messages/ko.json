@@ -1,6 +1,25 @@
 {
   "home": {
     "title": "서울에서 내 방 찾기",
-    "switchLanguage": "English"
+    "switchLanguage": "English",
+    "checkIn": "체크인",
+    "checkOut": "체크아웃",
+    "submit": "검색"
+  },
+  "meta": {
+    "title": "hometohome — 서울 한 달 살기 방 찾기",
+    "description": "외국인을 위한 서울 한 달 살기 방을 찾고 예약하세요."
+  },
+  "header": {
+    "logo": "hometohome",
+    "search": "검색",
+    "signIn": "로그인",
+    "switchLanguage": "English",
+    "switchLanguageLabel": "언어를 영어로 전환"
+  },
+  "forbidden": {
+    "title": "접근 권한이 없습니다",
+    "description": "이 페이지를 볼 권한이 없습니다.",
+    "backHome": "홈으로 돌아가기"
   }
 }

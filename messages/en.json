@@ -1,6 +1,25 @@
 {
   "home": {
     "title": "Find your room in Seoul",
-    "switchLanguage": "한국어"
+    "switchLanguage": "한국어",
+    "checkIn": "Check-in",
+    "checkOut": "Check-out",
+    "submit": "Search"
+  },
+  "meta": {
+    "title": "hometohome — Rooms in Seoul for monthly stays",
+    "description": "Find and book furnished rooms in Seoul for monthly stays, built for foreigners."
+  },
+  "header": {
+    "logo": "hometohome",
+    "search": "Search",
+    "signIn": "Sign in",
+    "switchLanguage": "한국어",
+    "switchLanguageLabel": "Switch language to Korean"
+  },
+  "forbidden": {
+    "title": "Access denied",
+    "description": "You don't have permission to view this page.",
+    "backHome": "Back to home"
   }
 }
