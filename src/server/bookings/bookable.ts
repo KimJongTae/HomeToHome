@@ -2,7 +2,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { compareLocalDate, fromDbDate, toDbDate, type LocalDate } from "@/domain/local-date";
 import { lockProperty } from "@/server/listings/readiness";
-import { liveBookingOverlapWhere } from "./overlap";
+import { liveBookingOverlapWhere, roomBlockOverlapWhere } from "./overlap";
 import { BookingError } from "./errors";
 
 /** Row lock on a room (lock order: Property -> Room -> Booking). */
@@ -53,7 +53,7 @@ export async function assertRoomBookable(
   const start = toDbDate(checkIn);
   const end = toDbDate(checkOut);
   const blocked = await tx.roomBlock.count({
-    where: { roomId, startDate: { lt: end }, endDate: { gt: start } },
+    where: { roomId, ...roomBlockOverlapWhere(start, end) },
   });
   if (blocked > 0) throw new BookingError("ROOM_UNAVAILABLE", "blocked");
   const live = await tx.booking.count({

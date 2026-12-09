@@ -49,7 +49,7 @@ describe("approveBooking", () => {
     await expect(p).rejects.toBeInstanceOf(TransitionError);
     await expect(p).rejects.toMatchObject({ code: "DEADLINE_PASSED" });
     expect(await status(A.id)).toBe("EXPIRED_NO_RESPONSE");
-    expect(notifier.calls).toEqual([]);
+    expect(notifier.calls).toEqual([{ kind: "BOOKING_EXPIRED", bookingId: A.id }]);
   });
 
   it("cleans up an expired AWAITING_PAYMENT row and still approves; cleanup survives a later failure", async () => {
@@ -59,7 +59,12 @@ describe("approveBooking", () => {
         { paymentDeadline: new Date(NOW.getTime() - 3600_000) }),
     });
     const A = await db.booking.create({ data: rawBooking(s.roomId, s.guestIds[0], "2027-03-15", "2027-05-24") });
-    await approveBooking(db, s.hostUserId, A.id, NOW, { notifier: createRecordingNotifier() });
+    const n1 = createRecordingNotifier();
+    await approveBooking(db, s.hostUserId, A.id, NOW, { notifier: n1 });
+    expect(n1.calls).toEqual([
+      { kind: "BOOKING_EXPIRED", bookingId: Z.id },
+      { kind: "BOOKING_APPROVED", bookingId: A.id },
+    ]);
     expect(await status(Z.id)).toBe("EXPIRED_UNPAID");
     expect(await status(A.id)).toBe("AWAITING_PAYMENT");
 
@@ -72,10 +77,15 @@ describe("approveBooking", () => {
       data: rawBooking(s.roomId, s.guestIds[2], "2027-08-01", "2027-09-01", "REQUESTED",
         { hostResponseDeadline: new Date(NOW.getTime() - 1000) }),
     });
-    await expect(
-      approveBooking(db, s.hostUserId, D.id, NOW, { notifier: createRecordingNotifier() }),
-    ).rejects.toMatchObject({ code: "DEADLINE_PASSED" });
+    const n2 = createRecordingNotifier();
+    await expect(approveBooking(db, s.hostUserId, D.id, NOW, { notifier: n2 })).rejects.toMatchObject({
+      code: "DEADLINE_PASSED",
+    });
     expect(await status(Z2.id)).toBe("EXPIRED_UNPAID");
+    expect(n2.calls).toEqual([
+      { kind: "BOOKING_EXPIRED", bookingId: Z2.id },
+      { kind: "BOOKING_EXPIRED", bookingId: D.id },
+    ]);
   });
 
   it("app check path: overlapping live AWAITING_PAYMENT (future deadline) -> ROOM_UNAVAILABLE", async () => {
@@ -136,5 +146,19 @@ describe("declineBooking", () => {
     await declineBooking(db, s.hostUserId, A.id, NOW, { notifier });
     expect(await status(A.id)).toBe("DECLINED");
     expect(notifier.calls).toEqual([{ kind: "BOOKING_DECLINED", bookingId: A.id }]);
+  });
+
+  it("past the response deadline: persists EXPIRED_NO_RESPONSE, notifies BOOKING_EXPIRED, throws", async () => {
+    const s = await seedBookable();
+    const A = await db.booking.create({
+      data: rawBooking(s.roomId, s.guestIds[0], "2027-03-15", "2027-05-24", "REQUESTED",
+        { hostResponseDeadline: new Date(NOW.getTime() - 1000) }),
+    });
+    const notifier = createRecordingNotifier();
+    await expect(declineBooking(db, s.hostUserId, A.id, NOW, { notifier })).rejects.toMatchObject({
+      code: "DEADLINE_PASSED",
+    });
+    expect(await status(A.id)).toBe("EXPIRED_NO_RESPONSE");
+    expect(notifier.calls).toEqual([{ kind: "BOOKING_EXPIRED", bookingId: A.id }]);
   });
 });

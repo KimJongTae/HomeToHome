@@ -1,12 +1,13 @@
 import "server-only";
 import type { PrismaClient } from "@/generated/prisma/client";
-import { calculateStay } from "@/domain/pricing";
+import { calculateStay, StayRuleError } from "@/domain/pricing";
 import { applyEvent, newRequest, TransitionError, type BookingStatus } from "@/domain/booking-state";
-import { compareLocalDate, fromDbDate, todayInSeoul, toDbDate, type LocalDate } from "@/domain/local-date";
+import { compareLocalDate, fromDbDate, parseLocalDate, todayInSeoul, toDbDate, type LocalDate } from "@/domain/local-date";
 import { resolveCommissionRate } from "@/server/policy/policy";
 import type { BookingNotifier } from "@/server/notifications/notifier";
 import { assertRoomBookable, loadBookingLocked, lockRoom } from "./bookable";
 import { BookingError } from "./errors";
+import { pendingOverlapWhere } from "./overlap";
 
 export type BookingRequestInput = {
   roomId: string;
@@ -25,7 +26,13 @@ export async function requestBooking(
 ): Promise<{ id: string }> {
   if (!input.termsAccepted) throw new BookingError("TERMS_NOT_ACCEPTED");
   if (!Number.isInteger(input.occupants) || input.occupants < 1) {
-    throw new RangeError("occupants must be a positive integer");
+    throw new BookingError("INVALID_OCCUPANTS");
+  }
+  try {
+    parseLocalDate(input.checkIn);
+    parseLocalDate(input.checkOut);
+  } catch {
+    throw new StayRuleError("INVALID_RANGE", "invalid date");
   }
 
   const created = await db.$transaction(async (tx) => {
@@ -55,12 +62,7 @@ export async function requestBooking(
       where: {
         roomId: room.id,
         guestId: guestUserId,
-        checkIn: { lt: end },
-        checkOut: { gt: start },
-        OR: [
-          { status: "REQUESTED", OR: [{ hostResponseDeadline: null }, { hostResponseDeadline: { gt: now } }] },
-          { status: "AWAITING_PAYMENT", OR: [{ paymentDeadline: null }, { paymentDeadline: { gt: now } }] },
-        ],
+        ...pendingOverlapWhere(start, end, now),
       },
     });
     if (duplicate > 0) throw new BookingError("DUPLICATE_REQUEST");
@@ -119,9 +121,10 @@ export async function withdrawBooking(
       "CANCEL",
       now,
     );
-    await tx.booking.update({
-      where: { id: b.id },
+    const res = await tx.booking.updateMany({
+      where: { id: b.id, status: b.status },
       data: { status: next.status, statusChangedAt: now },
     });
+    if (res.count !== 1) throw new TransitionError("INVALID_TRANSITION", "booking changed concurrently");
   });
 }

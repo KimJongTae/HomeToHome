@@ -6,6 +6,7 @@ export type BookingErrorCode =
   | "NOT_BOOKABLE"
   | "ROOM_UNAVAILABLE"
   | "TOO_MANY_OCCUPANTS"
+  | "INVALID_OCCUPANTS"
   | "CHECK_IN_TOO_SOON"
   | "OWN_LISTING"
   | "DUPLICATE_REQUEST"

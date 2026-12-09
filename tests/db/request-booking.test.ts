@@ -41,6 +41,10 @@ describe("requestBooking", () => {
   reject("occupants over capacity", "TOO_MANY_OCCUPANTS", async () => ({ input: { occupants: 3 } }));
   reject("check-in today", "CHECK_IN_TOO_SOON", async () => ({ input: { checkIn: "2027-02-01", checkOut: "2027-03-05" } }));
   reject("host's own listing", "OWN_LISTING", async (s) => ({ guest: s.hostUserId }));
+  reject("occupants 0", "INVALID_OCCUPANTS", async () => ({ input: { occupants: 0 } }));
+  reject("occupants 1.5", "INVALID_OCCUPANTS", async () => ({ input: { occupants: 1.5 } }));
+  reject("impossible date 2027-02-30", "INVALID_RANGE", async () => ({ input: { checkIn: "2027-02-30" } }));
+  reject("non-date string", "INVALID_RANGE", async () => ({ input: { checkOut: "abc" } }));
   reject("terms not accepted", "TERMS_NOT_ACCEPTED", async () => ({ input: { termsAccepted: false } }));
   reject("property DRAFT", "NOT_BOOKABLE", async (s) => {
     await db.property.update({ where: { id: s.propertyId }, data: { status: "DRAFT" } });
@@ -67,6 +71,11 @@ describe("requestBooking", () => {
     await requestBooking(db, s.guestIds[0], base(s.roomId), NOW, { notifier });
     await expect(
       requestBooking(db, s.guestIds[0], { ...base(s.roomId), checkIn: "2027-04-01", checkOut: "2027-06-01" }, NOW, { notifier }),
+    ).rejects.toMatchObject({ code: "DUPLICATE_REQUEST" });
+    expect(await db.booking.count()).toBe(1);
+    // Same period again.
+    await expect(
+      requestBooking(db, s.guestIds[0], base(s.roomId), NOW, { notifier }),
     ).rejects.toMatchObject({ code: "DUPLICATE_REQUEST" });
     expect(await db.booking.count()).toBe(1);
   });
