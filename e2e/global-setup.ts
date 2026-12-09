@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import "dotenv/config";
 import pg from "pg";
-import { assertTestDatabase } from "./helpers/test-db";
+import { assertTestDatabase } from "../tests/test-db-guard";
 
 // Same list as tests/db/setup.ts. Never touches DATABASE_URL's database.
 const TABLES = [

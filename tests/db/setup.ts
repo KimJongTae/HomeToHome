@@ -1,9 +1,12 @@
 import "dotenv/config";
 import { afterAll, beforeEach } from "vitest";
 import { createPrismaClient } from "@/server/db";
+import { assertTestDatabase } from "../test-db-guard";
 
 const url = process.env.TEST_DATABASE_URL;
 if (!url) throw new Error("TEST_DATABASE_URL is not set");
+// Refuse to truncate anything but a dedicated test database.
+assertTestDatabase(url, process.env.DATABASE_URL);
 
 export const db = createPrismaClient(url);
 

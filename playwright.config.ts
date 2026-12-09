@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { assertTestDatabase } from "./e2e/helpers/test-db";
+import { assertTestDatabase } from "./tests/test-db-guard";
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
