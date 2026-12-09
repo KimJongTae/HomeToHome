@@ -21,17 +21,20 @@ export function RegisterHostForm({ defaults, isHost }: { defaults: Defaults; isH
     {},
   );
   const invalid = (f: string) => state.fields?.includes(f) || undefined;
+  // After a failed submit React resets uncontrolled fields, so show what was submitted.
+  // The account number is never echoed: it falls back to the masked default (or empty).
+  const v = (name: "phone" | "bankName" | "accountHolder") => state.values?.[name] ?? defaults[name];
 
   return (
     <form action={action} className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <Label htmlFor="phone">{t("phone")}</Label>
-        <Input id="phone" name="phone" type="tel" defaultValue={defaults.phone} required
+        <Input id="phone" name="phone" type="tel" defaultValue={v("phone")} required
           minLength={7} maxLength={20} autoComplete="tel" aria-invalid={invalid("phone")} />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="bankName">{t("bankName")}</Label>
-        <Input id="bankName" name="bankName" defaultValue={defaults.bankName} required
+        <Input id="bankName" name="bankName" defaultValue={v("bankName")} required
           maxLength={50} aria-invalid={invalid("bankName")} />
       </div>
       <div className="flex flex-col gap-2">
@@ -45,7 +48,7 @@ export function RegisterHostForm({ defaults, isHost }: { defaults: Defaults; isH
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="accountHolder">{t("accountHolder")}</Label>
-        <Input id="accountHolder" name="accountHolder" defaultValue={defaults.accountHolder}
+        <Input id="accountHolder" name="accountHolder" defaultValue={v("accountHolder")}
           required maxLength={50} aria-invalid={invalid("accountHolder")} />
       </div>
       <Button type="submit" disabled={pending}>

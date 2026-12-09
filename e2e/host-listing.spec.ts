@@ -8,15 +8,24 @@ test("host registers, lists a property with a room, submits it and blocks dates"
   await page.goto("/en/host/properties");
   await expect(page).toHaveURL(/\/en\/host\/register$/);
 
-  // 2. Registering lands on the properties list.
+  // 2. A server-side validation error keeps what was typed, except the account number.
   await page.getByLabel("Phone number").fill("010-1234-5678");
   await page.getByLabel("Bank").fill("Test Bank");
-  await page.getByLabel("Account number").fill("110-123-456789");
+  await page.getByLabel("Account number").fill("12-34"); // too short after removing dashes
   await page.getByLabel("Account holder").fill("Host E2E");
+  await page.getByRole("button", { name: "Register" }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByLabel("Phone number")).toHaveValue("010-1234-5678");
+  await expect(page.getByLabel("Bank")).toHaveValue("Test Bank");
+  await expect(page.getByLabel("Account holder")).toHaveValue("Host E2E");
+  await expect(page.getByLabel("Account number")).toHaveValue("");
+
+  // 3. Registering lands on the properties list.
+  await page.getByLabel("Account number").fill("110-123-456789");
   await page.getByRole("button", { name: "Register" }).click();
   await expect(page).toHaveURL(/\/en\/host\/properties$/);
 
-  // 3. New property with a manual pin and one photo.
+  // 4. New property with a manual pin and one photo.
   await page.getByRole("link", { name: "New property" }).click();
   await expect(page).toHaveURL(/\/en\/host\/properties\/new$/);
   await page.getByLabel("Title").fill("Sunny Mapo home");
@@ -36,7 +45,7 @@ test("host registers, lists a property with a room, submits it and blocks dates"
   await page.getByRole("button", { name: "Save photos" }).click();
   await expect(page.getByText("Photos saved.")).toBeVisible();
 
-  // 4. Add a room.
+  // 5. Add a room.
   await page.getByRole("link", { name: "Add room" }).click();
   await page.getByLabel("Room name").fill("Room A");
   await page.getByLabel("Room type").selectOption("PRIVATE");
@@ -47,12 +56,12 @@ test("host registers, lists a property with a room, submits it and blocks dates"
   await page.getByRole("button", { name: "Save room" }).click();
   await expect(page.getByRole("heading", { name: "Room A" })).toBeVisible();
 
-  // 5. Submit for review.
+  // 6. Submit for review.
   await page.getByRole("link", { name: "Back to property" }).click();
   await page.getByRole("button", { name: "Submit for review" }).click();
   await expect(page.getByTestId("property-status")).toHaveText("In review");
 
-  // 6. Block a date range on the room.
+  // 7. Block a date range on the room.
   await page.getByRole("link", { name: "Room A" }).click();
   await page.getByLabel("Block from").fill("2027-05-01");
   await page.getByLabel("Block until").fill("2027-05-10");
@@ -60,7 +69,7 @@ test("host registers, lists a property with a room, submits it and blocks dates"
   await expect(page.getByTestId("block-list")).toContainText("2027-05-01");
   await expect(page.getByTestId("block-list")).toContainText("2027-05-10");
 
-  // 7. An overlapping block is rejected with a message and the typed dates stay.
+  // 8. An overlapping block is rejected with a message and the typed dates stay.
   await page.getByLabel("Block from").fill("2027-05-05");
   await page.getByLabel("Block until").fill("2027-05-08");
   await page.getByRole("button", { name: "Add block" }).click();

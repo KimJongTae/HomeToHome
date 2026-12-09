@@ -6,14 +6,21 @@ import { prisma } from "@/server/db";
 import { requireUser } from "@/server/auth/session";
 import { getAccountEncKey, decryptAccountNumber } from "@/server/crypto/account-number";
 import { hostRegistrationSchema, registerHost } from "@/server/host/register-host";
+import { registerEchoValues, type RegisterEchoValues } from "@/server/host/register-echo";
 
-export type RegisterHostState = { error?: "invalid" | "failed"; fields?: string[] };
+export type RegisterHostState = {
+  error?: "invalid" | "failed";
+  fields?: string[];
+  /** Submitted values echoed on failure. Never contains the account number. */
+  values?: RegisterEchoValues;
+};
 
 export async function registerHostAction(
   _prev: RegisterHostState,
   formData: FormData,
 ): Promise<RegisterHostState> {
   const user = await requireUser();
+  const values = registerEchoValues(formData);
   const raw = {
     phone: String(formData.get("phone") ?? ""),
     bankName: String(formData.get("bankName") ?? ""),
@@ -27,19 +34,23 @@ export async function registerHostAction(
       where: { userId: user.id },
       select: { accountNumberEnc: true },
     });
-    if (!profile?.accountNumberEnc) return { error: "invalid", fields: ["accountNumber"] };
+    if (!profile?.accountNumberEnc) return { error: "invalid", fields: ["accountNumber"], values };
     const key = getAccountEncKey();
     raw.accountNumber = decryptAccountNumber(profile.accountNumberEnc, key);
   }
 
   const parsed = hostRegistrationSchema.safeParse(raw);
   if (!parsed.success) {
-    return { error: "invalid", fields: [...new Set(parsed.error.issues.map((i) => String(i.path[0])))] };
+    return {
+      error: "invalid",
+      fields: [...new Set(parsed.error.issues.map((i) => String(i.path[0])))],
+      values,
+    };
   }
   try {
     await registerHost(prisma, user.id, raw, getAccountEncKey());
   } catch {
-    return { error: "failed" };
+    return { error: "failed", values };
   }
   redirect(`/${await getLocale()}/host/properties`);
 }

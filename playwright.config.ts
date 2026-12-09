@@ -35,6 +35,7 @@ export default defineConfig({
       GOOGLE_MAPS_SERVER_KEY: "",
       NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: "",
       BLOB_READ_WRITE_TOKEN: "",
+      BLOB_PUBLIC_HOSTNAME: "",
       GOOGLE_CLIENT_ID: "",
       GOOGLE_CLIENT_SECRET: "",
       ADMIN_EMAILS: "admin-e2e@example.com",
