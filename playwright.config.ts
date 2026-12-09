@@ -37,7 +37,7 @@ export default defineConfig({
       BLOB_READ_WRITE_TOKEN: "",
       GOOGLE_CLIENT_ID: "",
       GOOGLE_CLIENT_SECRET: "",
-      ADMIN_EMAILS: "",
+      ADMIN_EMAILS: "admin-e2e@example.com",
     },
   },
 });

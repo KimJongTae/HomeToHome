@@ -188,5 +188,42 @@
       "NOT_HOST": "먼저 호스트로 등록해 주세요.",
       "UNKNOWN": "문제가 발생했습니다. 다시 시도해 주세요."
     }
+  },
+  "admin": {
+    "list": {
+      "title": "숙소 검수 대기열",
+      "empty": "검수를 기다리는 숙소가 없습니다.",
+      "submitted": "제출 {date}"
+    },
+    "detail": {
+      "back": "대기열로 돌아가기",
+      "status": "상태: {status}",
+      "host": "호스트",
+      "address": "주소",
+      "coordinates": "좌표(위도, 경도)",
+      "amenities": "편의시설",
+      "rules": "하우스 규칙",
+      "rooms": "방",
+      "noRooms": "방이 없습니다.",
+      "rent": "월세",
+      "deposit": "보증금",
+      "availableFrom": "입주 가능일",
+      "maxOccupants": "최대 인원",
+      "photos": "사진",
+      "noPhotos": "사진이 없습니다.",
+      "photoAlt": "사진 {n}",
+      "note": "호스트에게 보낼 메모",
+      "notePlaceholder": "반려할 때는 필수입니다",
+      "approve": "승인",
+      "reject": "반려",
+      "notPending": "이 숙소는 더 이상 검수 대기 상태가 아닙니다."
+    },
+    "errors": {
+      "NOT_ADMIN": "관리자만 숙소를 검수할 수 있습니다.",
+      "INVALID": "반려하려면 1~1000자의 메모가 필요합니다.",
+      "NOT_FOUND": "숙소를 찾을 수 없습니다.",
+      "INVALID_TRANSITION": "이 숙소는 더 이상 검수 대기 상태가 아닙니다.",
+      "UNKNOWN": "문제가 발생했습니다. 다시 시도해 주세요."
+    }
   }
 }

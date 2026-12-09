@@ -188,5 +188,42 @@
       "NOT_HOST": "Please register as a host first.",
       "UNKNOWN": "Something went wrong. Please try again."
     }
+  },
+  "admin": {
+    "list": {
+      "title": "Property review queue",
+      "empty": "No properties are waiting for review.",
+      "submitted": "Submitted {date}"
+    },
+    "detail": {
+      "back": "Back to queue",
+      "status": "Status: {status}",
+      "host": "Host",
+      "address": "Address",
+      "coordinates": "Coordinates (lat, lng)",
+      "amenities": "Amenities",
+      "rules": "House rules",
+      "rooms": "Rooms",
+      "noRooms": "No rooms.",
+      "rent": "Monthly rent",
+      "deposit": "Deposit",
+      "availableFrom": "Available from",
+      "maxOccupants": "Max occupants",
+      "photos": "Photos",
+      "noPhotos": "No photos.",
+      "photoAlt": "Photo {n}",
+      "note": "Note to host",
+      "notePlaceholder": "Required when rejecting",
+      "approve": "Approve",
+      "reject": "Reject",
+      "notPending": "This property is no longer waiting for review."
+    },
+    "errors": {
+      "NOT_ADMIN": "Only admins can review properties.",
+      "INVALID": "Rejecting needs a note of 1 to 1000 characters.",
+      "NOT_FOUND": "We couldn't find that property.",
+      "INVALID_TRANSITION": "This property is no longer waiting for review.",
+      "UNKNOWN": "Something went wrong. Please try again."
+    }
   }
 }
