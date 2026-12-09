@@ -21,7 +21,15 @@ function round5(n: number): number {
   return Math.round(n * 1e5) / 1e5;
 }
 
-/** Deterministically shifts a point 100-250m in a seed-derived direction. */
+/**
+ * Deterministically shifts a point 100-250m in a seed-derived direction.
+ *
+ * Security contract: the algorithm and hash are public and unkeyed, so the
+ * offset is reversible by anyone who knows the seed.
+ * - `seed` MUST contain a server-only secret, e.g. `${secret}:${propertyId}`.
+ * - Call this only on the server.
+ * - Neither the seed nor the exact coordinates may ever reach a DTO.
+ */
 export function approximateLocation(exact: LatLng, seed: string): LatLng {
   const angle = (fnv1a(`${seed}|angle`) / 0x1_0000_0000) * 2 * Math.PI;
   const dist =

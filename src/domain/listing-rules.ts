@@ -57,6 +57,8 @@ export function nextPropertyStatus(
     case 'UNHIDE':
       if (current !== 'HIDDEN') throw invalid();
       return 'PUBLISHED';
+    default:
+      throw invalid();
   }
 }
 

@@ -15,20 +15,23 @@ function haversineM(a: { lat: number; lng: number }, b: { lat: number; lng: numb
 
 describe('approximateLocation', () => {
   it('is deterministic', () => {
-    expect(approximateLocation(exact, 'prop_1')).toEqual(approximateLocation(exact, 'prop_1'));
+    expect(approximateLocation(exact, 'test-secret:prop_1')).toEqual(approximateLocation(exact, 'test-secret:prop_1'));
   });
   it('moves 50-300m', () => {
-    const d = haversineM(exact, approximateLocation(exact, 'prop_1'));
+    const d = haversineM(exact, approximateLocation(exact, 'test-secret:prop_1'));
     expect(d).toBeGreaterThanOrEqual(50);
     expect(d).toBeLessThanOrEqual(300);
   });
   it('differs by seed', () => {
-    expect(approximateLocation(exact, 'prop_1')).not.toEqual(approximateLocation(exact, 'prop_2'));
+    expect(approximateLocation(exact, 'test-secret:prop_1')).not.toEqual(approximateLocation(exact, 'test-secret:prop_2'));
   });
   it('stays within radius for 200 seeds', () => {
     for (let i = 0; i < 200; i++) {
       const p = approximateLocation(exact, `seed-${i}-${i * 7919}`);
-      expect(haversineM(exact, p)).toBeLessThanOrEqual(APPROX_RADIUS_M);
+      const d = haversineM(exact, p);
+      expect(d).toBeGreaterThanOrEqual(99);
+      expect(d).toBeLessThanOrEqual(251);
+      expect(d).toBeLessThanOrEqual(APPROX_RADIUS_M);
     }
   });
   it('rounds to 5 decimals', () => {

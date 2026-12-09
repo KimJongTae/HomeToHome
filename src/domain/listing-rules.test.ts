@@ -56,6 +56,10 @@ describe('nextPropertyStatus', () => {
     expect(code(() => nextPropertyStatus('DRAFT', 'SUBMIT'))).toBe('NOT_READY');
   });
 
+  it('rejects a runtime-invalid action', () => {
+    expect(code(() => nextPropertyStatus('DRAFT', 'BOGUS' as PropertyAction))).toBe('INVALID_TRANSITION');
+  });
+
   it('EDIT', () => {
     expect(nextPropertyStatus('PUBLISHED', 'EDIT', { locationChanged: true })).toBe('PENDING_REVIEW');
     expect(nextPropertyStatus('HIDDEN', 'EDIT', { locationChanged: true })).toBe('PENDING_REVIEW');
