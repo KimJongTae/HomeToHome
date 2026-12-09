@@ -136,7 +136,7 @@ CONFIRMED ─► CANCELLED (취소·환불, 4.5)
 
 | 안 | 내용 | 장단점 |
 |---|---|---|
-| **A. Next.js 한 프로젝트로 화면과 서버를 모두 만들기 (선택)** | Next.js App Router + TypeScript, PostgreSQL + Prisma, Auth.js, next-intl, Vercel + Neon | 1인 개발 속도가 가장 빠르고 배포할 것이 하나다. 핵심 규칙을 서버 코드 한 곳에 모아 테스트할 수 있다. 앱 단계에서 API를 다듬는 작업이 일부 필요하다. |
+| **A. Next.js 한 프로젝트로 화면과 서버를 모두 만들기 (선택)** | Next.js App Router + TypeScript, PostgreSQL + Prisma, Better Auth, next-intl, Vercel + Neon | 1인 개발 속도가 가장 빠르고 배포할 것이 하나다. 핵심 규칙을 서버 코드 한 곳에 모아 테스트할 수 있다. 앱 단계에서 API를 다듬는 작업이 일부 필요하다. |
 | B. 프론트엔드(React/Vite)와 백엔드(NestJS) 분리 | 프로젝트와 배포가 둘 | 앱 출시를 생각하면 구조가 가장 깔끔하다. 하지만 MVP 속도가 약 1.5배 느려진다. |
 | C. Supabase 중심 | 인증·DB·권한 관리를 Supabase에 맡김 | 초기 속도는 가장 빠르다. 하지만 예약 상태 변경, 정산, 웹훅 로직이 RLS와 Edge Function으로 흩어져 테스트하기 어렵고 Supabase에 묶인다. |
 
@@ -147,7 +147,7 @@ CONFIRMED ─► CANCELLED (취소·환불, 4.5)
 - **앱:** Next.js(App Router), TypeScript. 화면은 서버 컴포넌트 중심으로 만들고, 상태를 바꾸는 작업은 Route Handler나 Server Action으로 처리한다. 앱 출시에 대비해 핵심 로직은 `domain/` 모듈의 순수 함수와 서비스로 분리한다.
 - **DB:** PostgreSQL(Neon) + Prisma.
   - 이중 예약은 DB 차원에서 막는다. `btree_gist` 확장으로 exclusion constraint를 건다. 대상은 `(room_id, daterange(check_in, check_out))`이고, status가 `AWAITING_PAYMENT`이거나 `CONFIRMED`인 행만 해당한다. Prisma 마이그레이션에 raw SQL로 추가한다.
-- **인증:** Auth.js(이메일 매직 링크 + Google).
+- **인증:** Better Auth(이메일 매직 링크 + Google). *(2026-12-09 변경: 원래 Auth.js였으나 Auth.js가 Better Auth 프로젝트에 합류해 유지보수 모드가 되어 대표 승인 하에 교체)*
 - **다국어:** next-intl, URL 경로 앞에 언어 코드를 붙인다(`/en`, `/ko`).
 - **지도:** Google Maps JavaScript API와 Geocoding API.
   - 호스트가 주소를 입력하면 좌표로 변환하고, 핀을 직접 조정할 수 있게 한다.
