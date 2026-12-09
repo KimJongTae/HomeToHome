@@ -96,6 +96,23 @@ describe("createEmailNotifier", () => {
   });
 });
 
+describe("deadline row", () => {
+  it("is shown for PAYMENT_REMINDER but not for BOOKING_CONFIRMED", async () => {
+    const { booking } = await seed();
+    await db.booking.update({
+      where: { id: booking.id },
+      data: { paymentDeadline: new Date("2027-01-02T03:00:00Z") },
+    });
+    const a = fakeSender();
+    await createEmailNotifier(db, a.sender, opts).notify("PAYMENT_REMINDER", booking.id);
+    expect(a.sent[0]!.text).toContain("Deadline:");
+    const b = fakeSender();
+    await createEmailNotifier(db, b.sender, opts).notify("BOOKING_CONFIRMED", booking.id);
+    expect(b.sent).toHaveLength(2);
+    for (const m of b.sent) expect(m.text).not.toMatch(/Deadline:|기한:/);
+  });
+});
+
 describe("createRecordingNotifier", () => {
   it("records calls", async () => {
     const n = createRecordingNotifier();

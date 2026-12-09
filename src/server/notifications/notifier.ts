@@ -1,6 +1,7 @@
 import "server-only";
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { EmailSender } from "@/server/email/sender";
+import { parseAdminEmails } from "@/server/auth/admin";
 import { fromDbDate } from "@/domain/local-date";
 import {
   renderBookingEmail,
@@ -31,15 +32,10 @@ function toLocale(v: string | null | undefined): EmailLocale {
   return v === "ko" ? "ko" : "en";
 }
 
-/** Parses ADMIN_EMAILS the way src/server/auth/admin.ts does (comma-separated, trimmed, lowercase). */
-export function parseAdminEmails(env: string | undefined): string[] {
-  return (env ?? "").split(",").map((e) => e.trim().toLowerCase()).filter((e) => e !== "");
-}
-
 /** Production factory: app URL and admin list from the environment. */
 export function createEmailNotifierFromEnv(db: PrismaClient, sender: EmailSender): BookingNotifier {
   return createEmailNotifier(db, sender, {
-    appUrl: (process.env.NEXT_PUBLIC_APP_URL ?? process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+    appUrl: (process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/$/, ""),
     adminEmails: parseAdminEmails(process.env.ADMIN_EMAILS),
   });
 }
@@ -73,8 +69,11 @@ export function createEmailNotifier(
           checkOut: fromDbDate(booking.checkOut),
           totalKrw: snapshot?.totalKrw ?? 0,
           deadline:
-            (kind === "BOOKING_REQUESTED" ? booking.hostResponseDeadline : booking.paymentDeadline) ??
-            undefined,
+            kind === "BOOKING_REQUESTED"
+              ? (booking.hostResponseDeadline ?? undefined)
+              : kind === "BOOKING_APPROVED" || kind === "PAYMENT_REMINDER"
+                ? (booking.paymentDeadline ?? undefined)
+                : undefined,
         };
         const hostUser = booking.room.property.host.user;
 
