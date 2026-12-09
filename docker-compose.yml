@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: h2h
+      POSTGRES_PASSWORD: h2h
+      POSTGRES_DB: h2h
+    ports:
+      - "5433:5432"
+    volumes:
+      - h2h_pgdata:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  h2h_pgdata:
