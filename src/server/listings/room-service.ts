@@ -7,6 +7,7 @@ import {
 } from "@/domain/listing-rules";
 import { PropertyRuleError } from "@/domain/listing-rules";
 import { toDbDate } from "@/domain/local-date";
+import { liveBookingOverlapWhere } from "@/server/bookings/overlap";
 import { ListingError } from "./errors";
 import { lockProperty, MUST_STAY_READY } from "./readiness";
 
@@ -133,20 +134,7 @@ export async function addRoomBlock(
     if (room.property.hostId !== hostProfileId) throw new ListingError("FORBIDDEN");
 
     const bookingConflict = await tx.booking.count({
-      where: {
-        roomId,
-        checkIn: { lt: end },
-        checkOut: { gt: start },
-        // CONFIRMED always blocks (it keeps its old paymentDeadline). AWAITING_PAYMENT
-        // blocks until its deadline passes; a null deadline never expires (domain passed()).
-        OR: [
-          { status: "CONFIRMED" },
-          {
-            status: "AWAITING_PAYMENT",
-            OR: [{ paymentDeadline: null }, { paymentDeadline: { gt: now } }],
-          },
-        ],
-      },
+      where: { roomId, ...liveBookingOverlapWhere(start, end, now) },
     });
     const blockConflict = await tx.roomBlock.count({
       where: { roomId, startDate: { lt: end }, endDate: { gt: start } },

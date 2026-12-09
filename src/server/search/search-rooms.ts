@@ -4,6 +4,7 @@ import { toDbDate } from "@/domain/local-date";
 import type { RoomType } from "@/domain/listing-rules";
 import type { SearchQuery } from "@/domain/search-query";
 import { toPublicPropertySummary, type PublicPropertySummary } from "./public-property";
+import { liveBookingOverlapWhere } from "@/server/bookings/overlap";
 
 export const SEARCH_PAGE_SIZE = 20 as const;
 
@@ -49,21 +50,9 @@ export async function searchRooms(
     const qIn = toDbDate(checkIn);
     const qOut = toDbDate(checkOut);
     where.availableFrom = { lte: qIn };
-    // Half-open overlap: start < qOut AND end > qIn. Same booking rule as addRoomBlock.
+    // Half-open overlap: start < qOut AND end > qIn. Same booking rule as addRoomBlock (liveBookingOverlapWhere).
     where.blocks = { none: { startDate: { lt: qOut }, endDate: { gt: qIn } } };
-    where.bookings = {
-      none: {
-        checkIn: { lt: qOut },
-        checkOut: { gt: qIn },
-        OR: [
-          { status: "CONFIRMED" },
-          {
-            status: "AWAITING_PAYMENT",
-            OR: [{ paymentDeadline: null }, { paymentDeadline: { gt: now } }],
-          },
-        ],
-      },
-    };
+    where.bookings = { none: liveBookingOverlapWhere(qIn, qOut, now) };
   }
 
   const page = query.page;
