@@ -185,7 +185,7 @@
       "PHOTO_LIMIT": "You have reached the photo limit.",
       "INVALID_PHOTO_URL": "One of the photos is not valid. Please upload it again.",
       "INVALID_TRANSITION": "That isn't possible in the listing's current status.",
-      "NOT_READY": "Add a pin location, at least one active room and one photo before submitting.",
+      "NOT_READY": "A listing needs a pin location, at least one active room and one photo to be submitted or to stay under review or published.",
       "INVALID": "Please check your input and try again.",
       "NOT_HOST": "Please register as a host first.",
       "UNKNOWN": "Something went wrong. Please try again."
@@ -218,14 +218,21 @@
       "notePlaceholder": "Required when rejecting",
       "approve": "Approve",
       "reject": "Reject",
-      "notPending": "This property is no longer waiting for review."
+      "notPending": "This property is no longer waiting for review.",
+      "roomStatus": "Status: {status}",
+      "roomStatuses": {
+        "ACTIVE": "Active",
+        "INACTIVE": "Inactive"
+      }
     },
     "errors": {
       "NOT_ADMIN": "Only admins can review properties.",
       "INVALID": "Rejecting needs a note of 1 to 1000 characters.",
       "NOT_FOUND": "We couldn't find that property.",
       "INVALID_TRANSITION": "This property is no longer waiting for review.",
-      "UNKNOWN": "Something went wrong. Please try again."
+      "UNKNOWN": "Something went wrong. Please try again.",
+      "STALE": "The host changed this property after you opened it. Reload the page and review it again.",
+      "NOT_READY": "This property can't be approved: it needs a pin location, at least one active room and one photo."
     }
   },
   "search": {

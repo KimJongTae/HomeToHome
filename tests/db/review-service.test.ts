@@ -3,6 +3,7 @@ import { ZodError } from "zod";
 import { db, seedTwoHosts } from "./setup";
 import { getReviewDetail, listPendingReviews, reviewProperty } from "@/server/admin/review-service";
 import { ListingError } from "@/server/listings/errors";
+import { PropertyRuleError } from "@/domain/listing-rules";
 
 async function seedProperty(
   hostProfileId: string,
@@ -115,5 +116,67 @@ describe("review-service", () => {
     expect(d.rooms[0]).toMatchObject({ monthlyRentKrw: 600000, depositKrw: 1000000, availableFrom: "2027-03-01" });
     expect(d.hostEmail).toMatch(/^hosta-/);
     expect(JSON.stringify(d)).not.toContain("accountNumberEnc");
+  });
+
+  it("APPROVE with a stale updatedAt throws STALE and writes nothing", async () => {
+    const { hostA } = await seedTwoHosts();
+    const id = await seedProperty(hostA.hostProfileId, "PENDING_REVIEW");
+    const adminId = await admin();
+    const seen = (await db.property.findUniqueOrThrow({ where: { id } })).updatedAt;
+    // The host edits the listing after the admin opened it.
+    await db.property.update({ where: { id }, data: { title: "changed" } });
+    expect(await code(reviewProperty(db, adminId, id, "APPROVE", undefined, seen))).toBe("STALE");
+    expect(await code(reviewProperty(db, adminId, id, "REJECT", "no", seen))).toBe("STALE");
+    const row = await db.property.findUniqueOrThrow({ where: { id } });
+    expect(row.status).toBe("PENDING_REVIEW");
+    expect(row.reviewedBy).toBeNull();
+  });
+
+  it("APPROVE with the current updatedAt succeeds", async () => {
+    const { hostA } = await seedTwoHosts();
+    const id = await seedProperty(hostA.hostProfileId, "PENDING_REVIEW");
+    const seen = (await db.property.findUniqueOrThrow({ where: { id } })).updatedAt;
+    await reviewProperty(db, await admin(), id, "APPROVE", undefined, new Date(seen.toISOString()));
+    expect((await db.property.findUniqueOrThrow({ where: { id } })).status).toBe("PUBLISHED");
+  });
+
+  it("APPROVE when the pin was cleared throws NOT_READY", async () => {
+    const { hostA } = await seedTwoHosts();
+    const id = await seedProperty(hostA.hostProfileId, "PENDING_REVIEW");
+    await db.property.update({ where: { id }, data: { lat: null, lng: null } });
+    await expect(reviewProperty(db, await admin(), id, "APPROVE")).rejects.toBeInstanceOf(PropertyRuleError);
+    expect(await code(reviewProperty(db, await admin(), id, "APPROVE"))).toBe("NOT_READY");
+    expect((await db.property.findUniqueOrThrow({ where: { id } })).status).toBe("PENDING_REVIEW");
+  });
+
+  it("APPROVE with no active rooms throws NOT_READY", async () => {
+    const { hostA } = await seedTwoHosts();
+    const id = await seedProperty(hostA.hostProfileId, "PENDING_REVIEW");
+    await db.room.updateMany({ where: { propertyId: id }, data: { status: "INACTIVE" } });
+    expect(await code(reviewProperty(db, await admin(), id, "APPROVE"))).toBe("NOT_READY");
+    expect((await db.property.findUniqueOrThrow({ where: { id } })).status).toBe("PENDING_REVIEW");
+  });
+
+  it("APPROVE with no property photos throws NOT_READY", async () => {
+    const { hostA } = await seedTwoHosts();
+    const id = await seedProperty(hostA.hostProfileId, "PENDING_REVIEW");
+    await db.property.update({ where: { id }, data: { photos: [] } });
+    expect(await code(reviewProperty(db, await admin(), id, "APPROVE"))).toBe("NOT_READY");
+  });
+
+  it("REJECT does not need readiness", async () => {
+    const { hostA } = await seedTwoHosts();
+    const id = await seedProperty(hostA.hostProfileId, "PENDING_REVIEW");
+    await db.property.update({ where: { id }, data: { lat: null, lng: null } });
+    await reviewProperty(db, await admin(), id, "REJECT", "Pin is missing");
+    expect((await db.property.findUniqueOrThrow({ where: { id } })).status).toBe("REJECTED");
+  });
+
+  it("detail exposes updatedAt for the staleness check", async () => {
+    const { hostA } = await seedTwoHosts();
+    const id = await seedProperty(hostA.hostProfileId, "PENDING_REVIEW");
+    const d = await getReviewDetail(db, id);
+    expect(d.updatedAt).toEqual((await db.property.findUniqueOrThrow({ where: { id } })).updatedAt);
+    expect(d.rooms[0]!.status).toBe("ACTIVE");
   });
 });

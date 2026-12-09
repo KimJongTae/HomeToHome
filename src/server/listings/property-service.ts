@@ -1,11 +1,13 @@
 import type { PrismaClient, Prisma } from "@/generated/prisma/client";
 import {
   nextPropertyStatus,
+  PropertyRuleError,
   propertyInputSchema,
   type PropertyInput,
 } from "@/domain/listing-rules";
 import { fromDbDate, type LocalDate } from "@/domain/local-date";
 import { ListingError } from "./errors";
+import { loadReadiness, lockProperty, MUST_STAY_READY } from "./readiness";
 
 export const MAX_PROPERTY_PHOTOS = 10;
 export const MAX_ROOM_PHOTOS = 5;
@@ -59,11 +61,6 @@ async function assertOwnsProperty(db: Db, hostProfileId: string, propertyId: str
   if (p.hostId !== hostProfileId) throw new ListingError("FORBIDDEN");
 }
 
-/** Row lock so concurrent edits of one property serialize. */
-async function lockProperty(tx: Prisma.TransactionClient, propertyId: string) {
-  await tx.$queryRaw`SELECT id FROM "Property" WHERE id = ${propertyId} FOR UPDATE`;
-}
-
 export async function createProperty(
   db: PrismaClient,
   hostProfileId: string,
@@ -104,7 +101,10 @@ export async function updateProperty(
     const lat = data.lat ?? null;
     const lng = data.lng ?? null;
     const locationChanged =
-      current.address !== data.address || current.lat !== lat || current.lng !== lng;
+      current.address !== data.address ||
+      current.district !== data.district ||
+      current.lat !== lat ||
+      current.lng !== lng;
     const status = nextPropertyStatus(current.status, "EDIT", { locationChanged });
     await tx.property.updateMany({
       where: { id: propertyId, hostId: hostProfileId },
@@ -131,17 +131,14 @@ export async function submitProperty(
 ): Promise<void> {
   await db.$transaction(async (tx) => {
     await lockProperty(tx, propertyId);
-    const p = await tx.property.findUnique({ where: { id: propertyId } });
+    const p = await tx.property.findUnique({
+      where: { id: propertyId },
+      select: { hostId: true, status: true },
+    });
     if (!p) throw new ListingError("NOT_FOUND");
     if (p.hostId !== hostProfileId) throw new ListingError("FORBIDDEN");
-    const activeRoomCount = await tx.room.count({ where: { propertyId, status: "ACTIVE" } });
-    const status = nextPropertyStatus(p.status, "SUBMIT", {
-      readiness: {
-        hasLocation: p.lat !== null && p.lng !== null,
-        activeRoomCount,
-        photoCount: p.photos.length,
-      },
-    });
+    const readiness = (await loadReadiness(tx, propertyId)) ?? undefined;
+    const status = nextPropertyStatus(p.status, "SUBMIT", { readiness });
     await tx.property.updateMany({
       where: { id: propertyId, hostId: hostProfileId },
       data: { status },
@@ -258,7 +255,11 @@ function isAllowedPhotoUrl(url: string): boolean {
   }
 }
 
-/** Replaces the ordered photo list of a property (max 10) or room (max 5). */
+/**
+ * Replaces the ordered photo list of a property (max 10) or room (max 5).
+ * Emptying the property photos of a PENDING_REVIEW or PUBLISHED property throws
+ * PropertyRuleError NOT_READY (it would leave a listing without a photo).
+ */
 export async function setPhotos(
   db: PrismaClient,
   hostProfileId: string,
@@ -282,9 +283,21 @@ export async function setPhotos(
   if (!urls.every(isAllowedPhotoUrl)) throw new ListingError("INVALID_PHOTO_URL");
 
   if (isProperty) {
-    await db.property.updateMany({
-      where: { id: target.propertyId, hostId: hostProfileId },
-      data: { photos: urls },
+    await db.$transaction(async (tx) => {
+      await lockProperty(tx, target.propertyId);
+      if (urls.length === 0) {
+        const p = await tx.property.findUnique({
+          where: { id: target.propertyId },
+          select: { status: true },
+        });
+        if (p && MUST_STAY_READY.has(p.status)) {
+          throw new PropertyRuleError("NOT_READY", "A listing under review or published needs a photo");
+        }
+      }
+      await tx.property.updateMany({
+        where: { id: target.propertyId, hostId: hostProfileId },
+        data: { photos: urls },
+      });
     });
   } else {
     await db.room.updateMany({

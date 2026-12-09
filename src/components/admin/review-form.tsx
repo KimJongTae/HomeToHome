@@ -8,7 +8,16 @@ import {
 } from "@/app/[locale]/admin/actions";
 import { Button } from "@/components/ui/button";
 
-export function ReviewForm({ propertyId, maxNote }: { propertyId: string; maxNote: number }) {
+export function ReviewForm({
+  propertyId,
+  updatedAt,
+  maxNote,
+}: {
+  propertyId: string;
+  /** ISO timestamp of the property as rendered; the server rejects a stale decision. */
+  updatedAt: string;
+  maxNote: number;
+}) {
   const t = useTranslations("admin");
   const [state, action, pending] = useActionState<AdminActionState, FormData>(
     reviewPropertyAction.bind(null, propertyId),
@@ -16,6 +25,7 @@ export function ReviewForm({ propertyId, maxNote }: { propertyId: string; maxNot
   );
   return (
     <form action={action} className="flex flex-col gap-3">
+      <input type="hidden" name="updatedAt" value={updatedAt} />
       <label htmlFor="note" className="text-sm font-medium">{t("detail.note")}</label>
       <textarea
         id="note"

@@ -5,8 +5,10 @@ import {
   type RoomBlockInput,
   type RoomInput,
 } from "@/domain/listing-rules";
+import { PropertyRuleError } from "@/domain/listing-rules";
 import { toDbDate } from "@/domain/local-date";
 import { ListingError } from "./errors";
+import { lockProperty, MUST_STAY_READY } from "./readiness";
 
 export async function createRoom(
   db: PrismaClient,
@@ -66,16 +68,42 @@ export async function updateRoom(
   });
 }
 
+/**
+ * Activates or deactivates a room. Deactivating the last ACTIVE room of a
+ * PENDING_REVIEW or PUBLISHED property throws PropertyRuleError NOT_READY.
+ */
 export async function setRoomActive(
   db: PrismaClient,
   hostProfileId: string,
   roomId: string,
   active: boolean,
 ): Promise<void> {
-  await assertOwnsRoom(db, hostProfileId, roomId);
-  await db.room.updateMany({
-    where: { id: roomId, property: { hostId: hostProfileId } },
-    data: { status: active ? "ACTIVE" : "INACTIVE" },
+  const owner = await db.room.findUnique({
+    where: { id: roomId },
+    select: { propertyId: true, property: { select: { hostId: true } } },
+  });
+  if (!owner) throw new ListingError("NOT_FOUND");
+  if (owner.property.hostId !== hostProfileId) throw new ListingError("FORBIDDEN");
+  const { propertyId } = owner;
+
+  await db.$transaction(async (tx) => {
+    // Same lock as submit/approve, so readiness cannot change under a review.
+    await lockProperty(tx, propertyId);
+    if (!active) {
+      const p = await tx.property.findUnique({ where: { id: propertyId }, select: { status: true } });
+      if (p && MUST_STAY_READY.has(p.status)) {
+        const otherActive = await tx.room.count({
+          where: { propertyId, status: "ACTIVE", id: { not: roomId } },
+        });
+        if (otherActive === 0) {
+          throw new PropertyRuleError("NOT_READY", "A listing under review or published needs an active room");
+        }
+      }
+    }
+    await tx.room.updateMany({
+      where: { id: roomId, property: { hostId: hostProfileId } },
+      data: { status: active ? "ACTIVE" : "INACTIVE" },
+    });
   });
 }
 

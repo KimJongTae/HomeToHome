@@ -167,4 +167,70 @@ describe("property-service", () => {
     expect(e).toBeInstanceOf(Error);
     expect(e.code).toBe("NOT_FOUND");
   });
+
+  it("changing only the district of a PUBLISHED property triggers review", async () => {
+    const { hostA } = await seedTwoHosts();
+    const h = hostA.hostProfileId;
+    const id = await readyProperty(h);
+    await db.property.update({ where: { id }, data: { status: "PUBLISHED" } });
+    await updateProperty(db, h, id, { ...propInput, lat: 37.55, lng: 126.92, district: "Jongno-gu" });
+    const row = await db.property.findUniqueOrThrow({ where: { id } });
+    expect(row.district).toBe("Jongno-gu");
+    expect(row.status).toBe("PENDING_REVIEW");
+  });
+
+  it("setPhotos([]) on PUBLISHED or PENDING_REVIEW is NOT_READY; DRAFT, REJECTED and HIDDEN allow it", async () => {
+    const { hostA } = await seedTwoHosts();
+    const h = hostA.hostProfileId;
+    for (const status of ["PUBLISHED", "PENDING_REVIEW"] as const) {
+      const id = await readyProperty(h);
+      await db.property.update({ where: { id }, data: { status } });
+      await expect(setPhotos(db, h, { propertyId: id }, [])).rejects.toBeInstanceOf(PropertyRuleError);
+      expect(await code(setPhotos(db, h, { propertyId: id }, [])), status).toBe("NOT_READY");
+      expect((await db.property.findUniqueOrThrow({ where: { id } })).photos).toEqual(["/uploads/a.jpg"]);
+      // Replacing with a non-empty list is still fine.
+      await setPhotos(db, h, { propertyId: id }, ["/uploads/b.jpg"]);
+      // Room photos are not part of readiness.
+      const room = await db.room.findFirstOrThrow({ where: { propertyId: id } });
+      await setPhotos(db, h, { roomId: room.id }, []);
+    }
+    for (const status of ["DRAFT", "REJECTED", "HIDDEN"] as const) {
+      const id = await readyProperty(h);
+      await db.property.update({ where: { id }, data: { status } });
+      await setPhotos(db, h, { propertyId: id }, []);
+      expect((await db.property.findUniqueOrThrow({ where: { id } })).photos, status).toEqual([]);
+    }
+  });
+
+  it("deactivating the last ACTIVE room of a PUBLISHED or PENDING_REVIEW property is NOT_READY", async () => {
+    const { hostA } = await seedTwoHosts();
+    const h = hostA.hostProfileId;
+    for (const status of ["PUBLISHED", "PENDING_REVIEW"] as const) {
+      const id = await readyProperty(h);
+      await db.property.update({ where: { id }, data: { status } });
+      const first = await db.room.findFirstOrThrow({ where: { propertyId: id } });
+      expect(await code(setRoomActive(db, h, first.id, false)), status).toBe("NOT_READY");
+      expect((await db.room.findUniqueOrThrow({ where: { id: first.id } })).status).toBe("ACTIVE");
+      // With a second active room, one of them may be deactivated.
+      const second = await createRoom(db, h, id, { ...roomInput, name: "Room 2" });
+      await setRoomActive(db, h, first.id, false);
+      expect(await code(setRoomActive(db, h, second.id, false)), status).toBe("NOT_READY");
+      await setRoomActive(db, h, first.id, true);
+    }
+    for (const status of ["DRAFT", "REJECTED", "HIDDEN"] as const) {
+      const id = await readyProperty(h);
+      await db.property.update({ where: { id }, data: { status } });
+      const room = await db.room.findFirstOrThrow({ where: { propertyId: id } });
+      await setRoomActive(db, h, room.id, false);
+      expect((await db.room.findUniqueOrThrow({ where: { id: room.id } })).status, status).toBe("INACTIVE");
+    }
+  });
+
+  it("setRoomActive still enforces ownership", async () => {
+    const { hostA, hostB } = await seedTwoHosts();
+    const id = await readyProperty(hostA.hostProfileId);
+    const room = await db.room.findFirstOrThrow({ where: { propertyId: id } });
+    expect(await code(setRoomActive(db, hostB.hostProfileId, room.id, false))).toBe("FORBIDDEN");
+    expect(await code(setRoomActive(db, hostB.hostProfileId, "nope", false))).toBe("NOT_FOUND");
+  });
 });

@@ -27,9 +27,16 @@ export async function reviewPropertyAction(
   if (!user || !user.isAdmin) return { error: "NOT_ADMIN", note };
   const decision = formData.get("decision");
   if (decision !== "APPROVE" && decision !== "REJECT") return { error: "INVALID", note };
+  // ISO updatedAt of the property as the admin saw it; a mismatch fails with STALE.
+  const seen = formData.get("updatedAt");
+  let expectedUpdatedAt: Date | undefined;
+  if (typeof seen === "string" && seen !== "") {
+    expectedUpdatedAt = new Date(seen);
+    if (Number.isNaN(expectedUpdatedAt.getTime())) return { error: "INVALID", note };
+  }
 
   try {
-    await reviewProperty(prisma, user.id, propertyId, decision, note);
+    await reviewProperty(prisma, user.id, propertyId, decision, note, expectedUpdatedAt);
   } catch (e) {
     if (e instanceof ListingError || e instanceof PropertyRuleError) return { error: e.code, note };
     if (e instanceof ZodError) return { error: "INVALID", note };

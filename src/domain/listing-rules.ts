@@ -17,10 +17,27 @@ export class PropertyRuleError extends Error {
   }
 }
 
+export type PropertyReadiness = { hasLocation: boolean; activeRoomCount: number; photoCount: number };
+
 export type PropertyTransitionContext = {
   locationChanged?: boolean;
-  readiness?: { hasLocation: boolean; activeRoomCount: number; photoCount: number };
+  readiness?: PropertyReadiness;
 };
+
+/** A property needs a pin, at least one ACTIVE room and one property photo to be reviewed or published. */
+export function isPropertyReady(r: PropertyReadiness | undefined): boolean {
+  return !!r && r.hasLocation && r.activeRoomCount >= 1 && r.photoCount >= 1;
+}
+
+/** Throws PropertyRuleError NOT_READY unless `isPropertyReady`. */
+export function assertPropertyReady(r: PropertyReadiness | undefined): void {
+  if (!isPropertyReady(r)) {
+    throw new PropertyRuleError(
+      'NOT_READY',
+      'Property needs a location, at least one active room and one photo',
+    );
+  }
+}
 
 export function nextPropertyStatus(
   current: PropertyStatus,
@@ -36,13 +53,7 @@ export function nextPropertyStatus(
         : current;
     case 'SUBMIT': {
       if (current !== 'DRAFT' && current !== 'REJECTED') throw invalid();
-      const r = ctx.readiness;
-      if (!r || !r.hasLocation || r.activeRoomCount < 1 || r.photoCount < 1) {
-        throw new PropertyRuleError(
-          'NOT_READY',
-          'Property needs a location, at least one active room and one photo',
-        );
-      }
+      assertPropertyReady(ctx.readiness);
       return 'PENDING_REVIEW';
     }
     case 'APPROVE':

@@ -1,8 +1,9 @@
 import { z } from "zod";
 import type { PrismaClient, Prisma } from "@/generated/prisma/client";
-import { nextPropertyStatus } from "@/domain/listing-rules";
+import { assertPropertyReady, nextPropertyStatus } from "@/domain/listing-rules";
 import { fromDbDate, type LocalDate } from "@/domain/local-date";
 import { ListingError } from "@/server/listings/errors";
+import { loadReadiness, lockProperty } from "@/server/listings/readiness";
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
@@ -29,6 +30,8 @@ export type ReviewDetail = {
   lat: number | null;
   lng: number | null;
   status: string;
+  /** Echoed back by the review form so a decision on a stale view fails with STALE. */
+  updatedAt: Date;
   amenities: string[];
   rules: string | null;
   photos: string[];
@@ -71,7 +74,7 @@ export async function getReviewDetail(db: Db, propertyId: string): Promise<Revie
     where: { id: propertyId },
     select: {
       id: true, title: true, description: true, address: true, district: true,
-      lat: true, lng: true, status: true, amenities: true, rules: true, photos: true,
+      lat: true, lng: true, status: true, updatedAt: true, amenities: true, rules: true, photos: true,
       host: { select: { user: { select: { email: true } } } },
       rooms: { orderBy: { createdAt: "asc" } },
     },
@@ -86,6 +89,7 @@ export async function getReviewDetail(db: Db, propertyId: string): Promise<Revie
     lat: p.lat,
     lng: p.lng,
     status: p.status,
+    updatedAt: p.updatedAt,
     amenities: p.amenities,
     rules: p.rules,
     photos: p.photos,
@@ -107,9 +111,14 @@ export async function getReviewDetail(db: Db, propertyId: string): Promise<Revie
 /**
  * Approves or rejects a PENDING_REVIEW property and records note, time and reviewer.
  * REJECT needs a trimmed note of 1-1000 characters; APPROVE takes an optional one (blank -> null).
- * Throws ZodError for a bad note (before touching the DB), ListingError NOT_FOUND for a
- * missing property and PropertyRuleError INVALID_TRANSITION for any other status.
- * Readiness is not re-checked here. The caller must have verified that adminUserId is an admin.
+ * Throws, in this order:
+ * - ZodError for a bad note (before touching the DB)
+ * - ListingError NOT_FOUND for a missing property
+ * - ListingError STALE when `expectedUpdatedAt` is given and differs from the locked row
+ * - PropertyRuleError INVALID_TRANSITION for any status other than PENDING_REVIEW
+ * - PropertyRuleError NOT_READY on APPROVE when the property lacks a pin, an ACTIVE room
+ *   or a photo (same rule as submit, see loadReadiness)
+ * The caller must have verified that adminUserId is an admin.
  */
 export async function reviewProperty(
   db: PrismaClient,
@@ -117,19 +126,26 @@ export async function reviewProperty(
   propertyId: string,
   decision: "APPROVE" | "REJECT",
   note?: string,
+  expectedUpdatedAt?: Date,
 ): Promise<void> {
   const parsed =
     decision === "REJECT" ? rejectNote.parse(note ?? "") : approveNote.parse(note);
   const reviewNote = parsed ? parsed : null;
 
   await db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM "Property" WHERE id = ${propertyId} FOR UPDATE`;
+    await lockProperty(tx, propertyId);
     const p = await tx.property.findUnique({
       where: { id: propertyId },
-      select: { status: true },
+      select: { status: true, updatedAt: true },
     });
     if (!p) throw new ListingError("NOT_FOUND");
+    if (expectedUpdatedAt && expectedUpdatedAt.getTime() !== p.updatedAt.getTime()) {
+      throw new ListingError("STALE");
+    }
     const status = nextPropertyStatus(p.status, decision);
+    if (decision === "APPROVE") {
+      assertPropertyReady((await loadReadiness(tx, propertyId)) ?? undefined);
+    }
     await tx.property.update({
       where: { id: propertyId },
       data: { status, reviewNote, reviewedAt: new Date(), reviewedBy: adminUserId },

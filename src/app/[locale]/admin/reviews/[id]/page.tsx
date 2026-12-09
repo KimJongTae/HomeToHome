@@ -76,6 +76,7 @@ async function Content({ params }: { params: PageProps<"/[locale]/admin/reviews/
               <p>{t("deposit")}: {krw(r.depositKrw)}</p>
               <p>{t("availableFrom")}: {r.availableFrom}</p>
               <p>{t("maxOccupants")}: {r.maxOccupants}</p>
+              <p>{t("roomStatus", { status: t(`roomStatuses.${r.status === "ACTIVE" ? "ACTIVE" : "INACTIVE"}`) })}</p>
             </li>
           ))}
         </ul>
@@ -93,7 +94,7 @@ async function Content({ params }: { params: PageProps<"/[locale]/admin/reviews/
       </section>
 
       {p.status === "PENDING_REVIEW" ? (
-        <ReviewForm propertyId={p.id} maxNote={MAX_REVIEW_NOTE} />
+        <ReviewForm propertyId={p.id} updatedAt={p.updatedAt.toISOString()} maxNote={MAX_REVIEW_NOTE} />
       ) : (
         <p className="text-sm text-muted-foreground">{t("notPending")}</p>
       )}
