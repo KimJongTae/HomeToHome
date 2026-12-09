@@ -1,6 +1,339 @@
 {
   "home": {
     "title": "서울에서 내 방 찾기",
-    "switchLanguage": "English"
+    "switchLanguage": "English",
+    "checkIn": "체크인",
+    "checkOut": "체크아웃",
+    "submit": "검색",
+    "district": "지역",
+    "anyDistrict": "전체 지역"
+  },
+  "meta": {
+    "title": "hometohome — 서울 한 달 살기 방 찾기",
+    "description": "외국인을 위한 서울 한 달 살기 방을 찾고 예약하세요."
+  },
+  "header": {
+    "logo": "hometohome",
+    "search": "검색",
+    "signIn": "로그인",
+    "switchLanguage": "English",
+    "switchLanguageLabel": "언어를 영어로 전환",
+    "account": "내 계정",
+    "hostDashboard": "호스트 관리",
+    "adminReviews": "검수"
+  },
+  "forbidden": {
+    "title": "접근 권한이 없습니다",
+    "description": "이 페이지를 볼 권한이 없습니다.",
+    "backHome": "홈으로 돌아가기"
+  },
+  "email": {
+    "magicLink": {
+      "subject": "hometohome 로그인",
+      "intro": "아래 버튼을 눌러 hometohome에 로그인하세요.",
+      "button": "로그인",
+      "expiry": "이 링크는 {minutes}분 동안 한 번만 사용할 수 있습니다.",
+      "ignore": "요청하지 않으셨다면 이 메일을 무시하세요."
+    }
+  },
+  "signIn": {
+    "title": "로그인",
+    "description": "로그인 링크를 이메일로 보내드립니다. 비밀번호는 필요 없습니다.",
+    "emailLabel": "이메일",
+    "emailPlaceholder": "you@example.com",
+    "submit": "로그인 링크 받기",
+    "sending": "보내는 중…",
+    "sent": "받은편지함을 확인하세요. {email}(으)로 로그인 링크를 보냈습니다. 링크는 15분 동안 유효합니다.",
+    "error": "문제가 생겼습니다. 다시 시도해 주세요.",
+    "linkError": "로그인 링크가 잘못되었거나 만료되었습니다. 새 링크를 요청해 주세요.",
+    "or": "또는",
+    "google": "Google로 계속하기"
+  },
+  "account": {
+    "title": "내 계정",
+    "emailLabel": "이메일",
+    "nameLabel": "이름",
+    "localeLabel": "선호 언어",
+    "localeEn": "English",
+    "localeKo": "한국어",
+    "save": "저장",
+    "saving": "저장 중…",
+    "saved": "저장했습니다.",
+    "error": "저장하지 못했습니다. 다시 시도해 주세요.",
+    "signOut": "로그아웃"
+  },
+  "hostRegister": {
+    "title": "호스트 등록",
+    "intro": "정산금을 받을 계좌를 입력해 주세요.",
+    "phone": "전화번호",
+    "bankName": "은행",
+    "accountNumber": "계좌번호",
+    "accountNumberHint": "숫자와 하이픈만 입력할 수 있습니다. 암호화해서 저장합니다.",
+    "accountNumberHintExisting": "뒤 4자리만 표시됩니다. 그대로 두면 기존 계좌를 유지하고, 새 번호를 입력하면 교체합니다.",
+    "accountHolder": "예금주",
+    "submit": "등록",
+    "update": "저장",
+    "submitting": "저장 중…",
+    "invalid": "입력값을 확인한 뒤 다시 시도해 주세요.",
+    "error": "저장하지 못했습니다. 다시 시도해 주세요."
+  },
+  "host": {
+    "common": {
+      "saving": "저장 중…",
+      "saved": "저장했습니다."
+    },
+    "status": {
+      "DRAFT": "작성 중",
+      "PENDING_REVIEW": "심사 중",
+      "PUBLISHED": "게시됨",
+      "REJECTED": "반려됨",
+      "HIDDEN": "숨김"
+    },
+    "properties": {
+      "title": "내 숙소",
+      "new": "새 숙소",
+      "empty": "아직 등록한 숙소가 없습니다.",
+      "roomCount": "{count, plural, other {방 #개}}",
+      "reviewNote": "심사 메모: {note}",
+      "editAccount": "정산 계좌 수정"
+    },
+    "property": {
+      "newTitle": "새 숙소",
+      "backToList": "숙소 목록으로",
+      "detailsHeading": "상세 정보",
+      "photosHeading": "사진",
+      "roomsHeading": "방",
+      "title": "제목",
+      "description": "설명",
+      "address": "주소",
+      "district": "구",
+      "districtPlaceholder": "구를 선택하세요",
+      "genderPolicy": "성별 제한",
+      "gender": {
+        "ANY": "제한 없음",
+        "FEMALE_ONLY": "여성 전용",
+        "MALE_ONLY": "남성 전용"
+      },
+      "location": "위치",
+      "pinHint": "건물의 정확한 위치를 지정하세요. 게스트에게는 대략적인 지역만 보입니다.",
+      "latitude": "위도",
+      "longitude": "경도",
+      "findOnMap": "지도에서 찾기",
+      "findFailed": "주소를 찾지 못했습니다. 직접 핀을 찍어 주세요.",
+      "amenities": "편의시설 (쉼표로 구분)",
+      "rules": "하우스 룰",
+      "save": "숙소 저장",
+      "submit": "심사 요청",
+      "hide": "숙소 숨기기",
+      "unhide": "숙소 다시 보이기",
+      "addRoom": "방 추가",
+      "noRooms": "아직 방이 없습니다. 심사를 요청하려면 방을 하나 이상 추가하세요.",
+      "reviewNote": "심사 메모: {note}"
+    },
+    "room": {
+      "newTitle": "새 방",
+      "backToProperty": "숙소로 돌아가기",
+      "detailsHeading": "상세 정보",
+      "photosHeading": "사진",
+      "blocksHeading": "막은 기간",
+      "name": "방 이름",
+      "type": "방 유형",
+      "types": {
+        "PRIVATE": "개인실",
+        "SHARED": "공유실",
+        "STUDIO": "스튜디오"
+      },
+      "monthlyRent": "월세 (원)",
+      "deposit": "보증금 (원)",
+      "availableFrom": "입주 가능일",
+      "maxOccupants": "최대 인원",
+      "save": "방 저장",
+      "active": "운영 중",
+      "inactive": "운영 중지",
+      "activate": "운영 재개",
+      "deactivate": "운영 중지하기"
+    },
+    "photos": {
+      "upload": "사진 업로드",
+      "hint": "JPEG, PNG, WebP 형식, 장당 최대 5MB. 최대 {max}장이며 첫 번째 사진이 대표 사진입니다.",
+      "uploading": "업로드 중…",
+      "alt": "사진 {n}",
+      "remove": "삭제",
+      "save": "사진 저장",
+      "saved": "사진을 저장했습니다.",
+      "errors": {
+        "TOO_LARGE": "사진이 너무 큽니다 (최대 5MB).",
+        "BAD_TYPE": "JPEG, PNG, WebP 사진만 올릴 수 있습니다.",
+        "BAD_REQUEST": "이 파일은 업로드할 수 없습니다.",
+        "PHOTO_LIMIT": "사진 개수 한도에 도달했습니다.",
+        "UPLOAD_FAILED": "업로드에 실패했습니다. 다시 시도해 주세요."
+      }
+    },
+    "blocks": {
+      "empty": "막은 기간이 없습니다.",
+      "from": "막기 시작일",
+      "until": "막기 종료일",
+      "hint": "종료일 당일은 예약할 수 있습니다.",
+      "reason": "사유 (선택)",
+      "add": "기간 막기",
+      "remove": "삭제"
+    },
+    "errors": {
+      "NOT_FOUND": "해당 항목을 찾을 수 없습니다.",
+      "FORBIDDEN": "이 작업을 할 권한이 없습니다.",
+      "BLOCK_CONFLICTS_BOOKING": "해당 기간이 예약 또는 이미 막은 기간과 겹칩니다.",
+      "PHOTO_LIMIT": "사진 개수 한도에 도달했습니다.",
+      "INVALID_PHOTO_URL": "유효하지 않은 사진이 있습니다. 다시 업로드해 주세요.",
+      "INVALID_TRANSITION": "현재 숙소 상태에서는 할 수 없는 작업입니다.",
+      "NOT_READY": "심사를 요청하거나 심사 중·게시 상태를 유지하려면 핀 위치, 운영 중인 방 1개 이상, 사진 1장 이상이 필요합니다.",
+      "INVALID": "입력한 내용을 확인한 뒤 다시 시도해 주세요.",
+      "NOT_HOST": "먼저 호스트로 등록해 주세요.",
+      "UNKNOWN": "문제가 발생했습니다. 다시 시도해 주세요."
+    }
+  },
+  "admin": {
+    "list": {
+      "title": "숙소 검수 대기열",
+      "empty": "검수를 기다리는 숙소가 없습니다.",
+      "submitted": "제출 {date}"
+    },
+    "detail": {
+      "back": "대기열로 돌아가기",
+      "status": "상태: {status}",
+      "host": "호스트",
+      "address": "주소",
+      "coordinates": "좌표(위도, 경도)",
+      "amenities": "편의시설",
+      "rules": "하우스 규칙",
+      "rooms": "방",
+      "noRooms": "방이 없습니다.",
+      "rent": "월세",
+      "deposit": "보증금",
+      "availableFrom": "입주 가능일",
+      "maxOccupants": "최대 인원",
+      "photos": "사진",
+      "noPhotos": "사진이 없습니다.",
+      "photoAlt": "사진 {n}",
+      "note": "호스트에게 보낼 메모",
+      "notePlaceholder": "반려할 때는 필수입니다",
+      "approve": "승인",
+      "reject": "반려",
+      "notPending": "이 숙소는 더 이상 검수 대기 상태가 아닙니다.",
+      "roomStatus": "상태: {status}",
+      "roomStatuses": {
+        "ACTIVE": "운영 중",
+        "INACTIVE": "운영 중지"
+      }
+    },
+    "errors": {
+      "NOT_ADMIN": "관리자만 숙소를 검수할 수 있습니다.",
+      "INVALID": "반려하려면 1~1000자의 메모가 필요합니다.",
+      "NOT_FOUND": "숙소를 찾을 수 없습니다.",
+      "INVALID_TRANSITION": "이 숙소는 더 이상 검수 대기 상태가 아닙니다.",
+      "UNKNOWN": "문제가 발생했습니다. 다시 시도해 주세요.",
+      "STALE": "페이지를 연 뒤 호스트가 숙소를 수정했습니다. 새로고침한 뒤 다시 검수해 주세요.",
+      "NOT_READY": "승인할 수 없습니다. 핀 위치, 운영 중인 방 1개 이상, 사진 1장 이상이 필요합니다."
+    }
+  },
+  "search": {
+    "title": "방 검색",
+    "filters": {
+      "heading": "필터",
+      "checkIn": "체크인",
+      "checkOut": "체크아웃",
+      "district": "지역",
+      "anyDistrict": "전체 지역",
+      "minRent": "최소 월세 (원)",
+      "maxRent": "최대 월세 (원)",
+      "gender": "성별 정책",
+      "genderAny": "전체",
+      "genderFemale": "여성",
+      "genderMale": "남성",
+      "roomType": "방 유형",
+      "anyRoomType": "전체 유형",
+      "occupants": "입주 인원",
+      "submit": "검색"
+    },
+    "issues": {
+      "INVALID_DATE": "날짜가 올바르지 않아 무시했습니다.",
+      "INVALID_RANGE": "체크인과 그보다 늦은 체크아웃 날짜를 모두 입력해 주세요. 날짜는 무시했습니다.",
+      "STAY_TOO_SHORT": "최소 숙박 기간은 1개월입니다. 날짜는 무시했습니다.",
+      "STAY_TOO_LONG": "최대 숙박 기간은 6개월입니다. 날짜는 무시했습니다.",
+      "UNKNOWN_DISTRICT": "알 수 없는 지역이라 무시했습니다."
+    },
+    "card": {
+      "perMonth": "{price} / 월",
+      "deposit": "보증금 {price}",
+      "total": "합계 {price}",
+      "occupants": "최대 {count}명"
+    },
+    "results": {
+      "count": "{count, plural, =0 {검색 결과가 없습니다} other {방 #개}}",
+      "empty": "조건에 맞는 방이 없습니다. 필터를 바꿔 보세요."
+    },
+    "pagination": {
+      "label": "페이지 이동",
+      "prev": "이전",
+      "next": "다음",
+      "page": "{pages}쪽 중 {page}쪽"
+    },
+    "tabs": {
+      "list": "목록",
+      "map": "지도"
+    },
+    "map": {
+      "noKey": "Google Maps 키가 설정되지 않아 지도를 표시할 수 없습니다.",
+      "label": "검색 결과 지도"
+    },
+    "photoAlt": "{title} 사진"
+  },
+  "property": {
+    "backToSearch": "검색으로 돌아가기",
+    "district": "지역",
+    "genderPolicy": "성별 정책",
+    "gender": {
+      "ANY": "누구나",
+      "FEMALE_ONLY": "여성 전용",
+      "MALE_ONLY": "남성 전용"
+    },
+    "amenities": "편의시설",
+    "rules": "하우스 규칙",
+    "photos": "사진",
+    "photoAlt": "사진 {n}",
+    "rooms": "방",
+    "noRooms": "현재 이용 가능한 방이 없습니다.",
+    "room": {
+      "rent": "월세",
+      "deposit": "보증금",
+      "availableFrom": "입주 가능일",
+      "maxOccupants": "최대 인원"
+    },
+    "location": "대략적인 위치",
+    "locationHint": "정확한 주소는 예약이 확정된 뒤에 안내됩니다.",
+    "map": {
+      "noKey": "Google Maps 키가 설정되지 않아 지도를 표시할 수 없습니다."
+    },
+    "preview": {
+      "heading": "가격 미리보기",
+      "room": "방",
+      "checkIn": "체크인",
+      "checkOut": "체크아웃",
+      "duration": "{months}개월 + {nights}박",
+      "durationMonths": "{months}개월",
+      "rent": "숙박료",
+      "deposit": "보증금",
+      "total": "합계",
+      "apply": "신청하기",
+      "comingSoon": "곧 열립니다",
+      "pickDates": "날짜를 선택하면 가격을 볼 수 있습니다."
+    },
+    "errors": {
+      "INVALID_RANGE": "체크아웃은 체크인 이후여야 합니다.",
+      "STAY_TOO_SHORT": "최소 숙박 기간은 1개월입니다.",
+      "STAY_TOO_LONG": "최대 숙박 기간은 6개월입니다."
+    },
+    "meta": {
+      "notFoundTitle": "숙소를 찾을 수 없습니다"
+    }
   }
 }

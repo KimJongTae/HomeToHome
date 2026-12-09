@@ -44,3 +44,11 @@ next-env.d.ts
 .superpowers/
 !.env.example
 /src/generated/
+
+# local photo uploads
+public/uploads/
+
+# playwright
+/test-results/
+/playwright-report/
+/playwright/.cache/

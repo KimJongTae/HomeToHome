@@ -1,13 +1,17 @@
 import "dotenv/config";
 import { afterAll, beforeEach } from "vitest";
 import { createPrismaClient } from "@/server/db";
+import { assertTestDatabase } from "../test-db-guard";
 
 const url = process.env.TEST_DATABASE_URL;
 if (!url) throw new Error("TEST_DATABASE_URL is not set");
+// Refuse to truncate anything but a dedicated test database.
+assertTestDatabase(url, process.env.DATABASE_URL);
 
 export const db = createPrismaClient(url);
 
 const TABLES = [
+  "Session", "Account", "Verification",
   "EmailLog", "WebhookEvent", "Refund", "Payout", "Payment", "Booking",
   "RoomBlock", "Room", "Property", "HostProfile", "User", "PolicySetting",
 ];
@@ -68,4 +72,21 @@ export function errorCode(e: unknown): string | undefined {
     meta?: { driverAdapterError?: { cause?: { originalCode?: string } } };
   };
   return err.meta?.driverAdapterError?.cause?.originalCode ?? err.code;
+}
+
+/** Creates two hosts (each with a HostProfile) and one guest. */
+export async function seedTwoHosts() {
+  const mk = async (label: string) => {
+    const user = await db.user.create({
+      data: { email: `${label}-${crypto.randomUUID()}@example.com`, isHost: true },
+    });
+    const profile = await db.hostProfile.create({ data: { userId: user.id } });
+    return { userId: user.id, hostProfileId: profile.id };
+  };
+  const hostA = await mk("hosta");
+  const hostB = await mk("hostb");
+  const guest = await db.user.create({
+    data: { email: `guest-${crypto.randomUUID()}@example.com` },
+  });
+  return { hostA, hostB, guestId: guest.id };
 }

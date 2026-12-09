@@ -1,6 +1,339 @@
 {
   "home": {
     "title": "Find your room in Seoul",
-    "switchLanguage": "한국어"
+    "switchLanguage": "한국어",
+    "checkIn": "Check-in",
+    "checkOut": "Check-out",
+    "submit": "Search",
+    "district": "District",
+    "anyDistrict": "Any district"
+  },
+  "meta": {
+    "title": "hometohome — Rooms in Seoul for monthly stays",
+    "description": "Find and book furnished rooms in Seoul for monthly stays, built for foreigners."
+  },
+  "header": {
+    "logo": "hometohome",
+    "search": "Search",
+    "signIn": "Sign in",
+    "switchLanguage": "한국어",
+    "switchLanguageLabel": "Switch language to Korean",
+    "account": "Account",
+    "hostDashboard": "Host dashboard",
+    "adminReviews": "Reviews"
+  },
+  "forbidden": {
+    "title": "Access denied",
+    "description": "You don't have permission to view this page.",
+    "backHome": "Back to home"
+  },
+  "email": {
+    "magicLink": {
+      "subject": "Sign in to hometohome",
+      "intro": "Click the button below to sign in to hometohome.",
+      "button": "Sign in",
+      "expiry": "This link expires in {minutes} minutes and can be used once.",
+      "ignore": "If you didn't request this, you can ignore this email."
+    }
+  },
+  "signIn": {
+    "title": "Sign in",
+    "description": "We'll email you a sign-in link. No password needed.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@example.com",
+    "submit": "Email me a sign-in link",
+    "sending": "Sending…",
+    "sent": "Check your inbox. We sent a sign-in link to {email}. It expires in 15 minutes.",
+    "error": "Something went wrong. Please try again.",
+    "linkError": "That sign-in link is invalid or has expired. Please request a new one.",
+    "or": "or",
+    "google": "Continue with Google"
+  },
+  "account": {
+    "title": "Account",
+    "emailLabel": "Email",
+    "nameLabel": "Name",
+    "localeLabel": "Preferred language",
+    "localeEn": "English",
+    "localeKo": "한국어",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "error": "Could not save. Please try again.",
+    "signOut": "Sign out"
+  },
+  "hostRegister": {
+    "title": "Become a host",
+    "intro": "Enter the account where you want to receive payouts.",
+    "phone": "Phone number",
+    "bankName": "Bank",
+    "accountNumber": "Account number",
+    "accountNumberHint": "Digits and hyphens only. It is stored encrypted.",
+    "accountNumberHintExisting": "Only the last 4 digits are shown. Leave it as is to keep the current account, or enter a new number to replace it.",
+    "accountHolder": "Account holder",
+    "submit": "Register",
+    "update": "Save",
+    "submitting": "Saving…",
+    "invalid": "Please check your input and try again.",
+    "error": "Could not save. Please try again."
+  },
+  "host": {
+    "common": {
+      "saving": "Saving…",
+      "saved": "Saved."
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "PENDING_REVIEW": "In review",
+      "PUBLISHED": "Published",
+      "REJECTED": "Rejected",
+      "HIDDEN": "Hidden"
+    },
+    "properties": {
+      "title": "Your properties",
+      "new": "New property",
+      "empty": "You have no properties yet.",
+      "roomCount": "{count, plural, one {# room} other {# rooms}}",
+      "reviewNote": "Review note: {note}",
+      "editAccount": "Edit payout account"
+    },
+    "property": {
+      "newTitle": "New property",
+      "backToList": "Back to properties",
+      "detailsHeading": "Details",
+      "photosHeading": "Photos",
+      "roomsHeading": "Rooms",
+      "title": "Title",
+      "description": "Description",
+      "address": "Address",
+      "district": "District",
+      "districtPlaceholder": "Select a district",
+      "genderPolicy": "Gender policy",
+      "gender": {
+        "ANY": "Anyone",
+        "FEMALE_ONLY": "Women only",
+        "MALE_ONLY": "Men only"
+      },
+      "location": "Location",
+      "pinHint": "Set the exact spot of the building. Guests only see an approximate area.",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "findOnMap": "Find on map",
+      "findFailed": "We couldn't find that address. Please place the pin yourself.",
+      "amenities": "Amenities (comma separated)",
+      "rules": "House rules",
+      "save": "Save property",
+      "submit": "Submit for review",
+      "hide": "Hide listing",
+      "unhide": "Show listing",
+      "addRoom": "Add room",
+      "noRooms": "No rooms yet. Add at least one to submit.",
+      "reviewNote": "Review note: {note}"
+    },
+    "room": {
+      "newTitle": "New room",
+      "backToProperty": "Back to property",
+      "detailsHeading": "Details",
+      "photosHeading": "Photos",
+      "blocksHeading": "Blocked dates",
+      "name": "Room name",
+      "type": "Room type",
+      "types": {
+        "PRIVATE": "Private room",
+        "SHARED": "Shared room",
+        "STUDIO": "Studio"
+      },
+      "monthlyRent": "Monthly rent (KRW)",
+      "deposit": "Deposit (KRW)",
+      "availableFrom": "Available from",
+      "maxOccupants": "Max occupants",
+      "save": "Save room",
+      "active": "Active",
+      "inactive": "Inactive",
+      "activate": "Activate",
+      "deactivate": "Deactivate"
+    },
+    "photos": {
+      "upload": "Upload photos",
+      "hint": "JPEG, PNG or WebP, up to 5 MB each. Up to {max} photos; the first is the cover.",
+      "uploading": "Uploading…",
+      "alt": "Photo {n}",
+      "remove": "Remove",
+      "save": "Save photos",
+      "saved": "Photos saved.",
+      "errors": {
+        "TOO_LARGE": "That photo is too large (5 MB max).",
+        "BAD_TYPE": "Only JPEG, PNG or WebP photos are allowed.",
+        "BAD_REQUEST": "That file could not be uploaded.",
+        "PHOTO_LIMIT": "You have reached the photo limit.",
+        "UPLOAD_FAILED": "Upload failed. Please try again."
+      }
+    },
+    "blocks": {
+      "empty": "No blocked dates.",
+      "from": "Block from",
+      "until": "Block until",
+      "hint": "The end date itself stays available.",
+      "reason": "Reason (optional)",
+      "add": "Add block",
+      "remove": "Remove"
+    },
+    "errors": {
+      "NOT_FOUND": "We couldn't find that item.",
+      "FORBIDDEN": "You don't have permission to do that.",
+      "BLOCK_CONFLICTS_BOOKING": "Those dates overlap a booking or an existing block.",
+      "PHOTO_LIMIT": "You have reached the photo limit.",
+      "INVALID_PHOTO_URL": "One of the photos is not valid. Please upload it again.",
+      "INVALID_TRANSITION": "That isn't possible in the listing's current status.",
+      "NOT_READY": "A listing needs a pin location, at least one active room and one photo to be submitted or to stay under review or published.",
+      "INVALID": "Please check your input and try again.",
+      "NOT_HOST": "Please register as a host first.",
+      "UNKNOWN": "Something went wrong. Please try again."
+    }
+  },
+  "admin": {
+    "list": {
+      "title": "Property review queue",
+      "empty": "No properties are waiting for review.",
+      "submitted": "Submitted {date}"
+    },
+    "detail": {
+      "back": "Back to queue",
+      "status": "Status: {status}",
+      "host": "Host",
+      "address": "Address",
+      "coordinates": "Coordinates (lat, lng)",
+      "amenities": "Amenities",
+      "rules": "House rules",
+      "rooms": "Rooms",
+      "noRooms": "No rooms.",
+      "rent": "Monthly rent",
+      "deposit": "Deposit",
+      "availableFrom": "Available from",
+      "maxOccupants": "Max occupants",
+      "photos": "Photos",
+      "noPhotos": "No photos.",
+      "photoAlt": "Photo {n}",
+      "note": "Note to host",
+      "notePlaceholder": "Required when rejecting",
+      "approve": "Approve",
+      "reject": "Reject",
+      "notPending": "This property is no longer waiting for review.",
+      "roomStatus": "Status: {status}",
+      "roomStatuses": {
+        "ACTIVE": "Active",
+        "INACTIVE": "Inactive"
+      }
+    },
+    "errors": {
+      "NOT_ADMIN": "Only admins can review properties.",
+      "INVALID": "Rejecting needs a note of 1 to 1000 characters.",
+      "NOT_FOUND": "We couldn't find that property.",
+      "INVALID_TRANSITION": "This property is no longer waiting for review.",
+      "UNKNOWN": "Something went wrong. Please try again.",
+      "STALE": "The host changed this property after you opened it. Reload the page and review it again.",
+      "NOT_READY": "This property can't be approved: it needs a pin location, at least one active room and one photo."
+    }
+  },
+  "search": {
+    "title": "Search rooms",
+    "filters": {
+      "heading": "Filters",
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
+      "district": "District",
+      "anyDistrict": "Any district",
+      "minRent": "Min monthly rent (KRW)",
+      "maxRent": "Max monthly rent (KRW)",
+      "gender": "Gender policy",
+      "genderAny": "Any",
+      "genderFemale": "Women",
+      "genderMale": "Men",
+      "roomType": "Room type",
+      "anyRoomType": "Any type",
+      "occupants": "Occupants",
+      "submit": "Search"
+    },
+    "issues": {
+      "INVALID_DATE": "Those dates are not valid, so they were ignored.",
+      "INVALID_RANGE": "Please give both a check-in and a later check-out date. Dates were ignored.",
+      "STAY_TOO_SHORT": "Minimum stay is 1 month. Dates were ignored.",
+      "STAY_TOO_LONG": "Maximum stay is 6 months. Dates were ignored.",
+      "UNKNOWN_DISTRICT": "That district is not recognized, so it was ignored."
+    },
+    "card": {
+      "perMonth": "{price} / month",
+      "deposit": "Deposit {price}",
+      "total": "Total {price}",
+      "occupants": "Up to {count, plural, one {# person} other {# people}}"
+    },
+    "results": {
+      "count": "{count, plural, =0 {No rooms found} one {# room found} other {# rooms found}}",
+      "empty": "No rooms match your search. Try changing the filters."
+    },
+    "pagination": {
+      "label": "Pagination",
+      "prev": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {pages}"
+    },
+    "tabs": {
+      "list": "List",
+      "map": "Map"
+    },
+    "map": {
+      "noKey": "The map is unavailable because no Google Maps key is configured.",
+      "label": "Map of results"
+    },
+    "photoAlt": "Photo of {title}"
+  },
+  "property": {
+    "backToSearch": "Back to search",
+    "district": "District",
+    "genderPolicy": "Gender policy",
+    "gender": {
+      "ANY": "Anyone",
+      "FEMALE_ONLY": "Women only",
+      "MALE_ONLY": "Men only"
+    },
+    "amenities": "Amenities",
+    "rules": "House rules",
+    "photos": "Photos",
+    "photoAlt": "Photo {n}",
+    "rooms": "Rooms",
+    "noRooms": "No rooms are available right now.",
+    "room": {
+      "rent": "Monthly rent",
+      "deposit": "Deposit",
+      "availableFrom": "Available from",
+      "maxOccupants": "Max occupants"
+    },
+    "location": "Approximate location",
+    "locationHint": "The exact address is shared after a booking is confirmed.",
+    "map": {
+      "noKey": "The map is unavailable because no Google Maps key is configured."
+    },
+    "preview": {
+      "heading": "Price preview",
+      "room": "Room",
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
+      "duration": "{months, plural, one {# month} other {# months}} + {nights, plural, one {# night} other {# nights}}",
+      "durationMonths": "{months, plural, one {# month} other {# months}}",
+      "rent": "Rent",
+      "deposit": "Deposit",
+      "total": "Total",
+      "apply": "Apply",
+      "comingSoon": "Coming soon",
+      "pickDates": "Pick your dates to see the price."
+    },
+    "errors": {
+      "INVALID_RANGE": "Check-out must be after check-in.",
+      "STAY_TOO_SHORT": "Minimum stay is 1 month.",
+      "STAY_TOO_LONG": "Maximum stay is 6 months."
+    },
+    "meta": {
+      "notFoundTitle": "Property not found"
+    }
   }
 }
