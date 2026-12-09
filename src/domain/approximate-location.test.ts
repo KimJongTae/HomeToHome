@@ -15,19 +15,22 @@ function haversineM(a: { lat: number; lng: number }, b: { lat: number; lng: numb
 
 describe('approximateLocation', () => {
   it('is deterministic', () => {
-    expect(approximateLocation(exact, 'test-secret:prop_1')).toEqual(approximateLocation(exact, 'test-secret:prop_1'));
+    const u = { angleU: 0.123, distU: 0.456 };
+    expect(approximateLocation(exact, u)).toEqual(approximateLocation(exact, { ...u }));
   });
-  it('moves 50-300m', () => {
-    const d = haversineM(exact, approximateLocation(exact, 'test-secret:prop_1'));
-    expect(d).toBeGreaterThanOrEqual(50);
-    expect(d).toBeLessThanOrEqual(300);
+  it('differs for different uniforms', () => {
+    expect(approximateLocation(exact, { angleU: 0.1, distU: 0.5 })).not.toEqual(
+      approximateLocation(exact, { angleU: 0.6, distU: 0.5 }),
+    );
   });
-  it('differs by seed', () => {
-    expect(approximateLocation(exact, 'test-secret:prop_1')).not.toEqual(approximateLocation(exact, 'test-secret:prop_2'));
+  it('maps distU to 100-250m', () => {
+    // 5-decimal rounding moves the point by at most ~1m.
+    expect(Math.abs(haversineM(exact, approximateLocation(exact, { angleU: 0, distU: 0 })) - 100)).toBeLessThan(1.5);
+    expect(Math.abs(haversineM(exact, approximateLocation(exact, { angleU: 0.25, distU: 0.999999 })) - 250)).toBeLessThan(1.5);
   });
-  it('stays within radius for 200 seeds', () => {
+  it('stays within 99-251m and the radius for 200 random uniform pairs', () => {
     for (let i = 0; i < 200; i++) {
-      const p = approximateLocation(exact, `seed-${i}-${i * 7919}`);
+      const p = approximateLocation(exact, { angleU: Math.random(), distU: Math.random() });
       const d = haversineM(exact, p);
       expect(d).toBeGreaterThanOrEqual(99);
       expect(d).toBeLessThanOrEqual(251);
@@ -35,7 +38,7 @@ describe('approximateLocation', () => {
     }
   });
   it('rounds to 5 decimals', () => {
-    const p = approximateLocation(exact, 'x');
+    const p = approximateLocation(exact, { angleU: 0.3333, distU: 0.7777 });
     expect(Number(p.lat.toFixed(5))).toBe(p.lat);
     expect(Number(p.lng.toFixed(5))).toBe(p.lng);
   });
