@@ -39,8 +39,8 @@ export class GoogleGeocoder implements Geocoder {
   }
 }
 
-/** Google when GOOGLE_MAPS_API_KEY is set, otherwise a geocoder that never resolves. */
+/** Google when GOOGLE_MAPS_SERVER_KEY is set, otherwise a geocoder that never resolves. */
 export function getGeocoder(): Geocoder {
-  const key = process.env.GOOGLE_MAPS_API_KEY;
+  const key = process.env.GOOGLE_MAPS_SERVER_KEY;
   return key ? new GoogleGeocoder(key) : new NullGeocoder();
 }

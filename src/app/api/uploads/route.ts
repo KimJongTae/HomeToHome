@@ -1,5 +1,8 @@
 import { getSessionUser } from "@/server/auth/session";
+import { sniffImageType } from "@/server/storage/sniff-image";
 import { getPhotoStorage, validatePhoto } from "@/server/storage/photo-storage";
+
+const MAX_REQUEST_BYTES = 6 * 1024 * 1024;
 
 const json = (body: unknown, status: number) => Response.json(body, { status });
 
@@ -7,6 +10,12 @@ export async function POST(request: Request) {
   const user = await getSessionUser();
   if (!user) return json({ error: "UNAUTHORIZED" }, 401);
   if (!user.isHost) return json({ error: "FORBIDDEN" }, 403);
+
+  // Reject oversized bodies before parsing (5MB photo plus multipart overhead).
+  const declared = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > MAX_REQUEST_BYTES) {
+    return json({ error: "TOO_LARGE" }, 400);
+  }
 
   let form: FormData;
   try {
@@ -26,6 +35,7 @@ export async function POST(request: Request) {
   if (verdict !== "OK") return json({ error: verdict }, 400);
 
   const bytes = new Uint8Array(await file.arrayBuffer());
+  if (sniffImageType(bytes) !== file.type) return json({ error: "BAD_TYPE" }, 400);
   const { url } = await (await getPhotoStorage()).put({
     bytes,
     contentType: file.type,
