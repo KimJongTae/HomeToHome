@@ -70,3 +70,20 @@ export function errorCode(e: unknown): string | undefined {
   };
   return err.meta?.driverAdapterError?.cause?.originalCode ?? err.code;
 }
+
+/** Creates two hosts (each with a HostProfile) and one guest. */
+export async function seedTwoHosts() {
+  const mk = async (label: string) => {
+    const user = await db.user.create({
+      data: { email: `${label}-${crypto.randomUUID()}@example.com`, isHost: true },
+    });
+    const profile = await db.hostProfile.create({ data: { userId: user.id } });
+    return { userId: user.id, hostProfileId: profile.id };
+  };
+  const hostA = await mk("hosta");
+  const hostB = await mk("hostb");
+  const guest = await db.user.create({
+    data: { email: `guest-${crypto.randomUUID()}@example.com` },
+  });
+  return { hostA, hostB, guestId: guest.id };
+}

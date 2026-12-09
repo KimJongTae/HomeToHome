@@ -147,6 +147,9 @@ model Property {
   amenities    String[]
   rules        String?
   status       PropertyStatus @default(DRAFT)
+  reviewNote   String?
+  reviewedAt   DateTime?
+  reviewedBy   String?
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 
@@ -154,6 +157,7 @@ model Property {
   rooms Room[]
 
   @@index([status, district])
+  @@index([hostId])
 }
 
 model Room {
@@ -173,6 +177,8 @@ model Room {
   property Property    @relation(fields: [propertyId], references: [id])
   blocks   RoomBlock[]
   bookings Booking[]
+
+  @@index([propertyId])
 }
 
 model RoomBlock {
@@ -275,6 +281,7 @@ model Payout {
 
   @@index([status, dueAt])
   @@index([bookingId])
+  @@index([hostId])
 }
 
 model WebhookEvent {
