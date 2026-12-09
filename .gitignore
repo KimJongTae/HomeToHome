@@ -47,3 +47,8 @@ next-env.d.ts
 
 # local photo uploads
 public/uploads/
+
+# playwright
+/test-results/
+/playwright-report/
+/playwright/.cache/

@@ -74,5 +74,119 @@
     "submitting": "저장 중…",
     "invalid": "입력값을 확인한 뒤 다시 시도해 주세요.",
     "error": "저장하지 못했습니다. 다시 시도해 주세요."
+  },
+  "host": {
+    "common": {
+      "saving": "저장 중…",
+      "saved": "저장했습니다."
+    },
+    "status": {
+      "DRAFT": "작성 중",
+      "PENDING_REVIEW": "심사 중",
+      "PUBLISHED": "게시됨",
+      "REJECTED": "반려됨",
+      "HIDDEN": "숨김"
+    },
+    "properties": {
+      "title": "내 숙소",
+      "new": "새 숙소",
+      "empty": "아직 등록한 숙소가 없습니다.",
+      "roomCount": "{count, plural, other {방 #개}}",
+      "reviewNote": "심사 메모: {note}",
+      "editAccount": "정산 계좌 수정"
+    },
+    "property": {
+      "newTitle": "새 숙소",
+      "backToList": "숙소 목록으로",
+      "detailsHeading": "상세 정보",
+      "photosHeading": "사진",
+      "roomsHeading": "방",
+      "title": "제목",
+      "description": "설명",
+      "address": "주소",
+      "district": "구",
+      "districtPlaceholder": "구를 선택하세요",
+      "genderPolicy": "성별 제한",
+      "gender": {
+        "ANY": "제한 없음",
+        "FEMALE_ONLY": "여성 전용",
+        "MALE_ONLY": "남성 전용"
+      },
+      "location": "위치",
+      "pinHint": "건물의 정확한 위치를 지정하세요. 게스트에게는 대략적인 지역만 보입니다.",
+      "latitude": "위도",
+      "longitude": "경도",
+      "findOnMap": "지도에서 찾기",
+      "findFailed": "주소를 찾지 못했습니다. 직접 핀을 찍어 주세요.",
+      "amenities": "편의시설 (쉼표로 구분)",
+      "rules": "하우스 룰",
+      "save": "숙소 저장",
+      "submit": "심사 요청",
+      "hide": "숙소 숨기기",
+      "unhide": "숙소 다시 보이기",
+      "addRoom": "방 추가",
+      "noRooms": "아직 방이 없습니다. 심사를 요청하려면 방을 하나 이상 추가하세요.",
+      "reviewNote": "심사 메모: {note}"
+    },
+    "room": {
+      "newTitle": "새 방",
+      "backToProperty": "숙소로 돌아가기",
+      "detailsHeading": "상세 정보",
+      "photosHeading": "사진",
+      "blocksHeading": "막은 기간",
+      "name": "방 이름",
+      "type": "방 유형",
+      "types": {
+        "PRIVATE": "개인실",
+        "SHARED": "공유실",
+        "STUDIO": "스튜디오"
+      },
+      "monthlyRent": "월세 (원)",
+      "deposit": "보증금 (원)",
+      "availableFrom": "입주 가능일",
+      "maxOccupants": "최대 인원",
+      "save": "방 저장",
+      "active": "운영 중",
+      "inactive": "운영 중지",
+      "activate": "운영 재개",
+      "deactivate": "운영 중지하기"
+    },
+    "photos": {
+      "upload": "사진 업로드",
+      "hint": "JPEG, PNG, WebP 형식, 장당 최대 5MB. 최대 {max}장이며 첫 번째 사진이 대표 사진입니다.",
+      "uploading": "업로드 중…",
+      "alt": "사진 {n}",
+      "remove": "삭제",
+      "save": "사진 저장",
+      "saved": "사진을 저장했습니다.",
+      "errors": {
+        "TOO_LARGE": "사진이 너무 큽니다 (최대 5MB).",
+        "BAD_TYPE": "JPEG, PNG, WebP 사진만 올릴 수 있습니다.",
+        "BAD_REQUEST": "이 파일은 업로드할 수 없습니다.",
+        "PHOTO_LIMIT": "사진 개수 한도에 도달했습니다.",
+        "UPLOAD_FAILED": "업로드에 실패했습니다. 다시 시도해 주세요."
+      }
+    },
+    "blocks": {
+      "empty": "막은 기간이 없습니다.",
+      "from": "막기 시작일",
+      "until": "막기 종료일",
+      "hint": "종료일 당일은 예약할 수 있습니다.",
+      "reason": "사유 (선택)",
+      "add": "기간 막기",
+      "remove": "삭제"
+    },
+    "errors": {
+      "NOT_FOUND": "해당 항목을 찾을 수 없습니다.",
+      "FORBIDDEN": "이 작업을 할 권한이 없습니다.",
+      "BLOCK_CONFLICTS_BOOKING": "해당 기간이 예약 또는 이미 막은 기간과 겹칩니다.",
+      "PHOTO_LIMIT": "사진 개수 한도에 도달했습니다.",
+      "INVALID_PHOTO_URL": "유효하지 않은 사진이 있습니다. 다시 업로드해 주세요.",
+      "INVALID_TRANSITION": "현재 숙소 상태에서는 할 수 없는 작업입니다.",
+      "NOT_READY": "심사를 요청하려면 핀 위치, 운영 중인 방 1개 이상, 사진 1장 이상이 필요합니다.",
+      "INVALID": "입력한 내용을 확인한 뒤 다시 시도해 주세요.",
+      "NOT_HOST": "먼저 호스트로 등록해 주세요.",
+      "UNKNOWN": "문제가 발생했습니다. 다시 시도해 주세요."
+    }
   }
 }

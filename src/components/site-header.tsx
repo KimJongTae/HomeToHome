@@ -24,7 +24,10 @@ export async function SiteHeader() {
           <Link href="/search" className={linkClass}>
             {t("search")}
           </Link>
-          <LocaleSwitcher />
+          {/* usePathname() is runtime data on routes with dynamic params, so it must stream. */}
+          <Suspense>
+            <LocaleSwitcher />
+          </Suspense>
           {/* Session-dependent links stream in; the sign-in link is the static fallback. */}
           <Suspense fallback={signInLink}>
             <AuthLinks signInLink={signInLink} />

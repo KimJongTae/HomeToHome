@@ -74,5 +74,119 @@
     "submitting": "Saving…",
     "invalid": "Please check your input and try again.",
     "error": "Could not save. Please try again."
+  },
+  "host": {
+    "common": {
+      "saving": "Saving…",
+      "saved": "Saved."
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "PENDING_REVIEW": "In review",
+      "PUBLISHED": "Published",
+      "REJECTED": "Rejected",
+      "HIDDEN": "Hidden"
+    },
+    "properties": {
+      "title": "Your properties",
+      "new": "New property",
+      "empty": "You have no properties yet.",
+      "roomCount": "{count, plural, one {# room} other {# rooms}}",
+      "reviewNote": "Review note: {note}",
+      "editAccount": "Edit payout account"
+    },
+    "property": {
+      "newTitle": "New property",
+      "backToList": "Back to properties",
+      "detailsHeading": "Details",
+      "photosHeading": "Photos",
+      "roomsHeading": "Rooms",
+      "title": "Title",
+      "description": "Description",
+      "address": "Address",
+      "district": "District",
+      "districtPlaceholder": "Select a district",
+      "genderPolicy": "Gender policy",
+      "gender": {
+        "ANY": "Anyone",
+        "FEMALE_ONLY": "Women only",
+        "MALE_ONLY": "Men only"
+      },
+      "location": "Location",
+      "pinHint": "Set the exact spot of the building. Guests only see an approximate area.",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "findOnMap": "Find on map",
+      "findFailed": "We couldn't find that address. Please place the pin yourself.",
+      "amenities": "Amenities (comma separated)",
+      "rules": "House rules",
+      "save": "Save property",
+      "submit": "Submit for review",
+      "hide": "Hide listing",
+      "unhide": "Show listing",
+      "addRoom": "Add room",
+      "noRooms": "No rooms yet. Add at least one to submit.",
+      "reviewNote": "Review note: {note}"
+    },
+    "room": {
+      "newTitle": "New room",
+      "backToProperty": "Back to property",
+      "detailsHeading": "Details",
+      "photosHeading": "Photos",
+      "blocksHeading": "Blocked dates",
+      "name": "Room name",
+      "type": "Room type",
+      "types": {
+        "PRIVATE": "Private room",
+        "SHARED": "Shared room",
+        "STUDIO": "Studio"
+      },
+      "monthlyRent": "Monthly rent (KRW)",
+      "deposit": "Deposit (KRW)",
+      "availableFrom": "Available from",
+      "maxOccupants": "Max occupants",
+      "save": "Save room",
+      "active": "Active",
+      "inactive": "Inactive",
+      "activate": "Activate",
+      "deactivate": "Deactivate"
+    },
+    "photos": {
+      "upload": "Upload photos",
+      "hint": "JPEG, PNG or WebP, up to 5 MB each. Up to {max} photos; the first is the cover.",
+      "uploading": "Uploading…",
+      "alt": "Photo {n}",
+      "remove": "Remove",
+      "save": "Save photos",
+      "saved": "Photos saved.",
+      "errors": {
+        "TOO_LARGE": "That photo is too large (5 MB max).",
+        "BAD_TYPE": "Only JPEG, PNG or WebP photos are allowed.",
+        "BAD_REQUEST": "That file could not be uploaded.",
+        "PHOTO_LIMIT": "You have reached the photo limit.",
+        "UPLOAD_FAILED": "Upload failed. Please try again."
+      }
+    },
+    "blocks": {
+      "empty": "No blocked dates.",
+      "from": "Block from",
+      "until": "Block until",
+      "hint": "The end date itself stays available.",
+      "reason": "Reason (optional)",
+      "add": "Add block",
+      "remove": "Remove"
+    },
+    "errors": {
+      "NOT_FOUND": "We couldn't find that item.",
+      "FORBIDDEN": "You don't have permission to do that.",
+      "BLOCK_CONFLICTS_BOOKING": "Those dates overlap a booking or an existing block.",
+      "PHOTO_LIMIT": "You have reached the photo limit.",
+      "INVALID_PHOTO_URL": "One of the photos is not valid. Please upload it again.",
+      "INVALID_TRANSITION": "That isn't possible in the listing's current status.",
+      "NOT_READY": "Add a pin location, at least one active room and one photo before submitting.",
+      "INVALID": "Please check your input and try again.",
+      "NOT_HOST": "Please register as a host first.",
+      "UNKNOWN": "Something went wrong. Please try again."
+    }
   }
 }
