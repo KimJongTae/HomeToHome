@@ -20,7 +20,8 @@
     "switchLanguageLabel": "Switch language to Korean",
     "account": "Account",
     "hostDashboard": "Host dashboard",
-    "adminReviews": "Reviews"
+    "adminReviews": "Reviews",
+    "myBookings": "My bookings"
   },
   "forbidden": {
     "title": "Access denied",
@@ -324,8 +325,6 @@
       "rent": "Rent",
       "deposit": "Deposit",
       "total": "Total",
-      "apply": "Apply",
-      "comingSoon": "Coming soon",
       "pickDates": "Pick your dates to see the price."
     },
     "errors": {
@@ -335,6 +334,112 @@
     },
     "meta": {
       "notFoundTitle": "Property not found"
+    }
+  },
+  "booking": {
+    "request": {
+      "submit": "Request to book",
+      "submitting": "Sending…",
+      "occupants": "Occupants",
+      "terms": "I understand the deposit is returned by the host, and I agree to the Terms and Refund policy.",
+      "termsLink": "Terms",
+      "refundLink": "Refund policy",
+      "privacyLink": "Privacy policy",
+      "hint": "The host has 24 hours to respond. You pay only after the host approves."
+    },
+    "list": {
+      "title": "My bookings",
+      "empty": "You have no bookings yet.",
+      "findRoom": "Find a room",
+      "dates": "{checkIn} – {checkOut}",
+      "total": "Total {price}"
+    },
+    "detail": {
+      "back": "Back to my bookings",
+      "room": "Room",
+      "dates": "Dates",
+      "total": "Total",
+      "deposit": "Deposit",
+      "status": "Status",
+      "address": "Address",
+      "addressHidden": "The exact address is shared after the booking is confirmed.",
+      "hostDeadline": "The host has until {deadline} to respond.",
+      "paymentDeadline": "Please pay by {deadline}.",
+      "withdraw": "Withdraw request",
+      "withdrawing": "Withdrawing…",
+      "expiredUnpaid": "The payment deadline passed, so this booking expired.",
+      "expiredNoResponse": "The host didn't respond in time, so this request expired."
+    },
+    "countdown": {
+      "left": "Time left: {hours}h {minutes}m {seconds}s",
+      "passed": "The deadline has passed."
+    },
+    "pay": {
+      "heading": "Payment",
+      "total": "Total",
+      "usdEstimate": "≈ US${usd}",
+      "usdNote": "You are charged in US dollars. The amount in won is the reference amount.",
+      "usdUnavailable": "The US dollar amount is shown when you pay.",
+      "deposit": "The deposit is returned to you by the host, not by hometohome. It is included in this payment.",
+      "fakeButton": "Pay (test mode)",
+      "paying": "Paying…",
+      "outcomes": {
+        "CONFIRMED": "Payment received. Your booking is confirmed.",
+        "ALREADY_CONFIRMED": "This booking is already paid and confirmed.",
+        "REFUNDED": "Your payment arrived after the booking expired, so it was refunded in full.",
+        "NOT_COMPLETED": "The payment was not completed. Please try again.",
+        "REJECTED": "We could not accept this payment. Please contact support."
+      }
+    },
+    "status": {
+      "REQUESTED": "Waiting for host",
+      "AWAITING_PAYMENT": "Awaiting payment",
+      "CONFIRMED": "Confirmed",
+      "DECLINED": "Declined",
+      "EXPIRED_NO_RESPONSE": "Host didn't respond",
+      "EXPIRED_UNPAID": "Expired",
+      "CANCELLED": "Cancelled",
+      "COMPLETED": "Completed"
+    },
+    "errors": {
+      "NOT_FOUND": "This booking or room could not be found.",
+      "FORBIDDEN": "You can't change this booking.",
+      "NOT_BOOKABLE": "This room is not open for booking right now.",
+      "ROOM_UNAVAILABLE": "This room is already booked for some of those dates.",
+      "TOO_MANY_OCCUPANTS": "Too many occupants for this room.",
+      "INVALID_OCCUPANTS": "Please choose the number of occupants.",
+      "CHECK_IN_TOO_SOON": "Check-in must be after today.",
+      "OWN_LISTING": "You can't book your own listing.",
+      "DUPLICATE_REQUEST": "You already have a pending request for this room and dates.",
+      "TERMS_NOT_ACCEPTED": "Please accept the terms and refund policy to continue.",
+      "BOOKING_CONFLICT": "Someone else booked this room for those dates.",
+      "INVALID_RANGE": "Please pick a check-in date and a later check-out date.",
+      "STAY_TOO_SHORT": "Minimum stay is 1 month.",
+      "STAY_TOO_LONG": "Maximum stay is 6 months.",
+      "DEADLINE_PASSED": "The deadline has passed.",
+      "INVALID_TRANSITION": "This booking can no longer be changed this way.",
+      "INVALID_INPUT": "Please check your input and try again.",
+      "UNKNOWN": "Something went wrong. Please try again."
+    }
+  },
+  "legal": {
+    "placeholder": "This page is a placeholder. The operator will publish the full text here before launch.",
+    "terms": {
+      "title": "Terms of service"
+    },
+    "privacy": {
+      "title": "Privacy policy"
+    },
+    "refundPolicy": {
+      "title": "Refund policy"
+    },
+    "summary": {
+      "heading": "Cancellation and refund rules (summary)",
+      "before30": "Cancel 30 days or more before check-in: full refund.",
+      "within30": "Cancel within 30 days of check-in: refund minus the first month's rent (the deposit is refunded).",
+      "afterMoveIn": "Leaving early after moving in: the remaining rent is refunded from the next billing period. Months already paid out or in progress are not refunded.",
+      "deposit": "The deposit is passed to the host with the first payout. The host is responsible for returning it. If you cancel before moving in, the deposit is refunded in full.",
+      "howTo": "Refunds are calculated in won and processed by an operator, then paid back in US dollars at the original exchange rate."
     }
   }
 }

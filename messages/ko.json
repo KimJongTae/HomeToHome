@@ -20,7 +20,8 @@
     "switchLanguageLabel": "언어를 영어로 전환",
     "account": "내 계정",
     "hostDashboard": "호스트 관리",
-    "adminReviews": "검수"
+    "adminReviews": "검수",
+    "myBookings": "내 예약"
   },
   "forbidden": {
     "title": "접근 권한이 없습니다",
@@ -324,8 +325,6 @@
       "rent": "숙박료",
       "deposit": "보증금",
       "total": "합계",
-      "apply": "신청하기",
-      "comingSoon": "곧 열립니다",
       "pickDates": "날짜를 선택하면 가격을 볼 수 있습니다."
     },
     "errors": {
@@ -335,6 +334,112 @@
     },
     "meta": {
       "notFoundTitle": "숙소를 찾을 수 없습니다"
+    }
+  },
+  "booking": {
+    "request": {
+      "submit": "예약 신청",
+      "submitting": "보내는 중…",
+      "occupants": "인원",
+      "terms": "보증금은 호스트가 돌려준다는 점을 이해했으며, 이용약관과 환불 정책에 동의합니다.",
+      "termsLink": "이용약관",
+      "refundLink": "환불 정책",
+      "privacyLink": "개인정보 처리방침",
+      "hint": "호스트는 24시간 안에 응답합니다. 결제는 호스트가 승인한 뒤에 합니다."
+    },
+    "list": {
+      "title": "내 예약",
+      "empty": "아직 예약이 없습니다.",
+      "findRoom": "방 찾기",
+      "dates": "{checkIn} – {checkOut}",
+      "total": "합계 {price}"
+    },
+    "detail": {
+      "back": "내 예약으로 돌아가기",
+      "room": "방",
+      "dates": "기간",
+      "total": "합계",
+      "deposit": "보증금",
+      "status": "상태",
+      "address": "주소",
+      "addressHidden": "정확한 주소는 예약이 확정된 뒤에 알려 드립니다.",
+      "hostDeadline": "호스트는 {deadline}까지 응답합니다.",
+      "paymentDeadline": "{deadline}까지 결제해 주세요.",
+      "withdraw": "신청 철회",
+      "withdrawing": "철회하는 중…",
+      "expiredUnpaid": "결제 기한이 지나 예약이 만료되었습니다.",
+      "expiredNoResponse": "호스트가 기한 안에 응답하지 않아 신청이 만료되었습니다."
+    },
+    "countdown": {
+      "left": "남은 시간: {hours}시간 {minutes}분 {seconds}초",
+      "passed": "기한이 지났습니다."
+    },
+    "pay": {
+      "heading": "결제",
+      "total": "합계",
+      "usdEstimate": "≈ US${usd}",
+      "usdNote": "결제는 미국 달러로 청구됩니다. 원화 금액이 기준 금액입니다.",
+      "usdUnavailable": "미국 달러 금액은 결제할 때 보여 드립니다.",
+      "deposit": "보증금은 hometohome이 아니라 호스트가 돌려줍니다. 보증금은 이 결제에 포함되어 있습니다.",
+      "fakeButton": "결제 (테스트 모드)",
+      "paying": "결제하는 중…",
+      "outcomes": {
+        "CONFIRMED": "결제가 완료되어 예약이 확정되었습니다.",
+        "ALREADY_CONFIRMED": "이미 결제되어 확정된 예약입니다.",
+        "REFUNDED": "예약이 만료된 뒤에 결제가 도착해 전액 환불했습니다.",
+        "NOT_COMPLETED": "결제가 완료되지 않았습니다. 다시 시도해 주세요.",
+        "REJECTED": "이 결제를 받을 수 없습니다. 고객 지원에 문의해 주세요."
+      }
+    },
+    "status": {
+      "REQUESTED": "호스트 응답 대기",
+      "AWAITING_PAYMENT": "결제 대기",
+      "CONFIRMED": "확정",
+      "DECLINED": "거절됨",
+      "EXPIRED_NO_RESPONSE": "호스트 미응답",
+      "EXPIRED_UNPAID": "만료",
+      "CANCELLED": "취소됨",
+      "COMPLETED": "완료"
+    },
+    "errors": {
+      "NOT_FOUND": "예약이나 방을 찾을 수 없습니다.",
+      "FORBIDDEN": "이 예약을 변경할 수 없습니다.",
+      "NOT_BOOKABLE": "지금은 이 방을 예약할 수 없습니다.",
+      "ROOM_UNAVAILABLE": "선택한 기간 중 일부에 이미 예약이 있습니다.",
+      "TOO_MANY_OCCUPANTS": "이 방의 최대 인원을 넘었습니다.",
+      "INVALID_OCCUPANTS": "인원을 선택해 주세요.",
+      "CHECK_IN_TOO_SOON": "체크인은 내일 이후여야 합니다.",
+      "OWN_LISTING": "내 숙소는 예약할 수 없습니다.",
+      "DUPLICATE_REQUEST": "이 방과 기간으로 이미 대기 중인 신청이 있습니다.",
+      "TERMS_NOT_ACCEPTED": "계속하려면 약관과 환불 정책에 동의해 주세요.",
+      "BOOKING_CONFLICT": "다른 사람이 그 기간에 이 방을 먼저 예약했습니다.",
+      "INVALID_RANGE": "체크인 날짜와 그 이후의 체크아웃 날짜를 선택해 주세요.",
+      "STAY_TOO_SHORT": "최소 숙박 기간은 1개월입니다.",
+      "STAY_TOO_LONG": "최대 숙박 기간은 6개월입니다.",
+      "DEADLINE_PASSED": "기한이 지났습니다.",
+      "INVALID_TRANSITION": "이 예약은 더 이상 이렇게 변경할 수 없습니다.",
+      "INVALID_INPUT": "입력값을 확인하고 다시 시도해 주세요.",
+      "UNKNOWN": "문제가 생겼습니다. 다시 시도해 주세요."
+    }
+  },
+  "legal": {
+    "placeholder": "이 페이지는 자리 표시용입니다. 정식 문구는 출시 전에 대표가 작성해 이곳에 게시합니다.",
+    "terms": {
+      "title": "이용약관"
+    },
+    "privacy": {
+      "title": "개인정보 처리방침"
+    },
+    "refundPolicy": {
+      "title": "환불 정책"
+    },
+    "summary": {
+      "heading": "취소·환불 규칙 요약",
+      "before30": "입주 30일 전까지 취소: 전액 환불합니다.",
+      "within30": "입주 30일 이내 취소: 첫 달 숙박료를 빼고 환불합니다(보증금은 환불).",
+      "afterMoveIn": "입주 후 중도 퇴실: 남은 기간을 다음 정산 주기부터 환불합니다. 이미 지급했거나 진행 중인 달은 환불하지 않습니다.",
+      "deposit": "보증금은 첫 지급 때 호스트에게 전달되며, 반환 책임은 호스트에게 있습니다. 입주 전에 취소하면 보증금은 전액 환불합니다.",
+      "howTo": "환불액은 원화로 계산해 운영자가 처리하며, 원래 결제 때의 환율로 미국 달러로 돌려 드립니다."
     }
   }
 }

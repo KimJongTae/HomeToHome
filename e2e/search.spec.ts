@@ -24,8 +24,7 @@ test("search shows a priced card, the detail hides the address and previews the 
   // 3. Price preview with dates carried over from the search.
   await expect(page.getByText("2 months + 9 nights")).toBeVisible();
   await expect(page.getByText("₩1,380,000").first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "Apply" })).toBeDisabled();
-  await expect(page.getByText("Coming soon")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Request to book" })).toBeEnabled();
 
   // Changing the dates by hand also works.
   await page.goto(`/en/properties/${seeded.id}`);

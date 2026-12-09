@@ -2,13 +2,19 @@
 
 import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { RequestForm } from "@/components/booking/request-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { calculateStay, StayRuleError, type PriceBreakdown } from "@/domain/pricing";
 import { parseLocalDate } from "@/domain/local-date";
 
-export type PreviewRoom = { id: string; name: string; monthlyRentKrw: number; depositKrw: number };
+export type PreviewRoom = {
+  id: string;
+  name: string;
+  monthlyRentKrw: number;
+  depositKrw: number;
+  maxOccupants: number;
+};
 
 type Result =
   | { kind: "empty" }
@@ -32,10 +38,12 @@ function compute(room: PreviewRoom | undefined, checkIn: string, checkOut: strin
 }
 
 export function PricePreview({
+  propertyId,
   rooms,
   initialCheckIn,
   initialCheckOut,
 }: {
+  propertyId: string;
   rooms: PreviewRoom[];
   initialCheckIn: string;
   initialCheckOut: string;
@@ -100,10 +108,13 @@ export function PricePreview({
         )}
       </div>
 
-      <div className="flex items-center gap-3">
-        <Button type="button" disabled>{t("apply")}</Button>
-        <span className="text-sm text-muted-foreground">{t("comingSoon")}</span>
-      </div>
+      <RequestForm
+        propertyId={propertyId}
+        roomId={roomId}
+        checkIn={checkIn}
+        checkOut={checkOut}
+        maxOccupants={room?.maxOccupants ?? 1}
+      />
     </section>
   );
 }

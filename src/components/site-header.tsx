@@ -45,6 +45,9 @@ async function AuthLinks({ signInLink }: { signInLink: React.ReactNode }) {
 
   return (
     <>
+      <Link href="/bookings" className={linkClass}>
+        {t("myBookings")}
+      </Link>
       {user.isHost && (
         <Link href="/host/properties" className={linkClass}>
           {t("hostDashboard")}

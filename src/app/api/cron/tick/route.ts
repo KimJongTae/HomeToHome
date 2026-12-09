@@ -1,8 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { connection } from "next/server";
+import { getBookingDeps } from "@/server/bookings/deps";
 import { prisma } from "@/server/db";
-import { getEmailSender } from "@/server/email/sender";
-import { createEmailNotifierFromEnv } from "@/server/notifications/notifier";
 import { runScheduledTick } from "@/server/scheduler/tick";
 
 function bearerMatches(header: string | null, secret: string): boolean {
@@ -21,7 +20,7 @@ export async function GET(req: Request) {
       return Response.json({ error: "unauthorized" }, { status: 401 });
     }
   }
-  const notifier = createEmailNotifierFromEnv(prisma, getEmailSender(prisma));
+  const { notifier } = getBookingDeps();
   const result = await runScheduledTick(prisma, new Date(), { notifier });
   return Response.json(result);
 }
