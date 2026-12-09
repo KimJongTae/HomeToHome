@@ -114,6 +114,13 @@ describe("room-service", () => {
       await addRoomBlock(db, s.h, s.roomId, { startDate: "2027-04-10", endDate: "2027-04-20" }, now);
     });
 
+    it("CONFIRMED blocks even when its old paymentDeadline has passed", async () => {
+      const { h, roomId } = await withBooking("CONFIRMED", new Date("2027-01-31T00:00:00Z"));
+      expect(
+        await code(addRoomBlock(db, h, roomId, { startDate: "2027-04-10", endDate: "2027-04-20" }, now)),
+      ).toBe("BLOCK_CONFLICTS_BOOKING");
+    });
+
     it("treats AWAITING_PAYMENT with a null deadline as blocking", async () => {
       const { h, roomId } = await withBooking("AWAITING_PAYMENT");
       expect(
