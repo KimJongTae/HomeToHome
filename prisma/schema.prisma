@@ -1,0 +1,257 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum BookingStatus {
+  REQUESTED
+  AWAITING_PAYMENT
+  CONFIRMED
+  DECLINED
+  EXPIRED_NO_RESPONSE
+  EXPIRED_UNPAID
+  CANCELLED
+  COMPLETED
+}
+
+enum PropertyStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  REJECTED
+  HIDDEN
+}
+
+enum RoomType {
+  PRIVATE
+  SHARED
+  STUDIO
+}
+
+enum GenderPolicy {
+  FEMALE_ONLY
+  MALE_ONLY
+  ANY
+}
+
+enum PayoutStatus {
+  SCHEDULED
+  DUE
+  PAID
+  CANCELLED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  locale    String   @default("en")
+  isHost    Boolean  @default(false)
+  isAdmin   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  hostProfile HostProfile?
+  bookings    Booking[]
+  emailLogs   EmailLog[]
+}
+
+model HostProfile {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  phone            String?
+  bankName         String?
+  /// Encrypted at the application layer before storage.
+  accountNumberEnc String?
+  accountHolder    String?
+  /// null means the platform default (PolicySetting) applies.
+  commissionRate   Decimal? @db.Decimal(5, 4)
+  status           String   @default("ACTIVE")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user       User       @relation(fields: [userId], references: [id])
+  properties Property[]
+  payouts    Payout[]
+}
+
+model Property {
+  id           String         @id @default(cuid())
+  hostId       String
+  title        String
+  description  String
+  address      String
+  district     String
+  lat          Float?
+  lng          Float?
+  genderPolicy GenderPolicy   @default(ANY)
+  photos       String[]
+  amenities    String[]
+  rules        String?
+  status       PropertyStatus @default(DRAFT)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  host  HostProfile @relation(fields: [hostId], references: [id])
+  rooms Room[]
+
+  @@index([status, district])
+}
+
+model Room {
+  id             String   @id @default(cuid())
+  propertyId     String
+  name           String
+  type           RoomType
+  monthlyRentKrw Int
+  depositKrw     Int
+  availableFrom  DateTime @db.Date
+  maxOccupants   Int      @default(1)
+  photos         String[]
+  status         String   @default("ACTIVE")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  property Property    @relation(fields: [propertyId], references: [id])
+  blocks   RoomBlock[]
+  bookings Booking[]
+}
+
+model RoomBlock {
+  id        String   @id @default(cuid())
+  roomId    String
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  reason    String?
+  createdAt DateTime @default(now())
+
+  room Room @relation(fields: [roomId], references: [id])
+
+  @@index([roomId, startDate])
+}
+
+model Booking {
+  id                   String        @id @default(cuid())
+  roomId               String
+  guestId              String
+  checkIn              DateTime      @db.Date
+  checkOut             DateTime      @db.Date
+  occupants            Int           @default(1)
+  status               BookingStatus @default(REQUESTED)
+  /// PriceBreakdown snapshot (months, remaining days, rent, deposit, total).
+  priceSnapshot        Json
+  commissionRate       Decimal       @db.Decimal(5, 4)
+  hostResponseDeadline DateTime?
+  paymentDeadline      DateTime?
+  statusChangedAt      DateTime      @default(now())
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  room      Room       @relation(fields: [roomId], references: [id])
+  guest     User       @relation(fields: [guestId], references: [id])
+  payments  Payment[]
+  payouts   Payout[]
+  emailLogs EmailLog[]
+
+  @@index([roomId, status])
+  @@index([guestId])
+}
+
+model Payment {
+  id                String   @id @default(cuid())
+  bookingId         String
+  provider          String
+  providerOrderId   String?
+  providerCaptureId String?  @unique
+  amountKrw         Int
+  amountUsd         Decimal? @db.Decimal(12, 2)
+  fxRate            Decimal? @db.Decimal(14, 6)
+  status            String
+  rawResponse       Json?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  booking Booking  @relation(fields: [bookingId], references: [id])
+  refunds Refund[]
+
+  @@index([bookingId])
+}
+
+model Refund {
+  id               String   @id @default(cuid())
+  paymentId        String
+  amountKrw        Int
+  amountUsd        Decimal? @db.Decimal(12, 2)
+  reason           String
+  processedBy      String?
+  /// PG refund id; null for manual (out-of-PG) refunds.
+  providerRefundId String?
+  method           String   @default("PG")
+  status           String
+  createdAt        DateTime @default(now())
+
+  payment Payment @relation(fields: [paymentId], references: [id])
+
+  @@index([paymentId])
+}
+
+model Payout {
+  id            String       @id @default(cuid())
+  hostId        String
+  bookingId     String
+  dueAt         DateTime
+  periodStart   DateTime     @db.Date
+  periodEnd     DateTime     @db.Date
+  rentKrw       Int
+  depositKrw    Int          @default(0)
+  commissionKrw Int
+  payoutKrw     Int
+  status        PayoutStatus @default(SCHEDULED)
+  paidAt        DateTime?
+  paidBy        String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  host    HostProfile @relation(fields: [hostId], references: [id])
+  booking Booking     @relation(fields: [bookingId], references: [id])
+
+  @@index([status, dueAt])
+  @@index([bookingId])
+}
+
+model WebhookEvent {
+  id          String    @id @default(cuid())
+  provider    String
+  eventId     String
+  payload     Json
+  result      String?
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+
+  @@unique([provider, eventId])
+}
+
+model PolicySetting {
+  id                          Int      @id @default(1)
+  defaultCommissionRate       Decimal  @default(0.1000) @db.Decimal(5, 4)
+  fullRefundDaysBeforeCheckIn Int      @default(30)
+  updatedAt                   DateTime @updatedAt
+}
+
+model EmailLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  to        String
+  kind      String
+  bookingId String?
+  result    String
+  error     String?
+  createdAt DateTime @default(now())
+
+  user    User?    @relation(fields: [userId], references: [id])
+  booking Booking? @relation(fields: [bookingId], references: [id])
+}
