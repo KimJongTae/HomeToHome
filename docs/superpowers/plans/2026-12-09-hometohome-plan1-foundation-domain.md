@@ -316,3 +316,17 @@ ALTER TABLE "Booking" ADD CONSTRAINT booking_range_valid CHECK ("checkOut" > "ch
   - `/`가 `/en`으로 리다이렉트된다.
   - `curl -s localhost:3000/ko`에 "서울에서 내 방 찾기"가 포함된다.
 - [ ] **Step 5:** 커밋한다: `feat(i18n): en/ko routing skeleton`
+
+---
+
+## 실행 후 기록: 다음 Plan으로 넘기는 사항
+
+Plan 1 최종 검토에서 나온 것으로, Plan 2~4를 작성할 때 반드시 반영한다.
+
+- **Plan 2/3:** `RoomBlock`과 `Room.availableFrom`은 DB 제약(exclusion constraint)에 포함되지 않는다. 예약 신청·승인 시 애플리케이션 코드에서 겹침을 검사한다.
+- **Plan 2:** FK 인덱스(`Property.hostId`, `Room.propertyId`, `Payout.hostId`)는 새 마이그레이션으로 추가한다. 페이지 metadata 다국어화도 이때 한다.
+- **Plan 3:** 승인 트랜잭션은 먼저, 겹치는 예약 중 결제 기한이 지난 것을 `EXPIRED_UNPAID`로 저장한다. 만료는 조회 시점에만 계산되기 때문에, DB에 저장하지 않으면 그 예약이 계속 일정을 막는다.
+- **Plan 3:** `@db.Date` 컬럼은 `toDbDate`/`fromDbDate`로만 읽고 쓴다. 수수료율은 DB의 Decimal(5,4) 값에 10000을 곱해 정수 bps로 넘긴다.
+- **Plan 4:** 취소 정산 함수 `settleCancellation(lines, quote)`를 만든다. 수수료는 다시 계산하지 않는다. `periodStart <= cancelDate`인 줄은 유지하고, 보증금을 환불하면 첫 줄에서 보증금을 뺀다. 결제 = 환불 + 호스트 지급 + 수수료 항등식을 테스트한다.
+- **Plan 4:** 취소 전에 `effectiveStatus`를 확인해, 이미 COMPLETED인 예약은 취소하지 못하게 한다. `cancelDate`는 게스트가 취소를 요청한 날짜로 정의한다. 정책 기준일수가 0 이하인 값은 막는다.
+- **Plan 4:** 배포 환경에서 `postinstall`의 `prisma generate`가 동작하는지 확인한다(Vercel은 devDependencies를 설치한다).
