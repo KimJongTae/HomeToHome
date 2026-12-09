@@ -1,7 +1,7 @@
 import "server-only";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { calculateStay, StayRuleError } from "@/domain/pricing";
-import { applyEvent, newRequest, TransitionError, type BookingStatus } from "@/domain/booking-state";
+import { applyEvent, effectiveStatus, newRequest, TransitionError, type BookingStatus } from "@/domain/booking-state";
 import { compareLocalDate, fromDbDate, parseLocalDate, todayInSeoul, toDbDate, type LocalDate } from "@/domain/local-date";
 import { resolveCommissionRate } from "@/server/policy/policy";
 import type { BookingNotifier } from "@/server/notifications/notifier";
@@ -96,7 +96,11 @@ export async function requestBooking(
 
 const WITHDRAWABLE: BookingStatus[] = ["REQUESTED", "AWAITING_PAYMENT"];
 
-/** Guest withdraws a pre-payment booking. No refund is involved (nothing captured yet). */
+/**
+ * Guest withdraws a pre-payment booking. No refund is involved (nothing captured yet).
+ * A booking whose deadline has already passed is not cancelled: it is moved to its EXPIRED_*
+ * status (committed), BOOKING_EXPIRED is sent, and DEADLINE_PASSED is thrown (as in host-decision).
+ */
 export async function withdrawBooking(
   db: PrismaClient,
   guestUserId: string,
@@ -104,27 +108,35 @@ export async function withdrawBooking(
   now: Date,
   deps: { notifier: BookingNotifier },
 ): Promise<void> {
-  void deps; // no notification kind exists for withdrawals
-  await db.$transaction(async (tx) => {
+  const out = await db.$transaction(async (tx): Promise<{ deadlinePassed: boolean; expired: boolean }> => {
     const b = await loadBookingLocked(tx, bookingId);
     if (b.guestId !== guestUserId) throw new BookingError("FORBIDDEN");
+    const clock = {
+      status: b.status,
+      hostResponseDeadline: b.hostResponseDeadline,
+      paymentDeadline: b.paymentDeadline,
+      checkOut: fromDbDate(b.checkOut),
+    };
+    const eff = effectiveStatus(clock, now);
+    if (WITHDRAWABLE.includes(b.status) && eff !== b.status) {
+      // Lazily expired: persist the expiry instead of cancelling.
+      const res = await tx.booking.updateMany({
+        where: { id: b.id, status: b.status },
+        data: { status: eff, statusChangedAt: now },
+      });
+      return { deadlinePassed: true, expired: res.count === 1 };
+    }
     if (!WITHDRAWABLE.includes(b.status)) {
       throw new TransitionError("INVALID_TRANSITION", `CANCEL not allowed from ${b.status}`);
     }
-    const next = applyEvent(
-      {
-        status: b.status,
-        hostResponseDeadline: b.hostResponseDeadline,
-        paymentDeadline: b.paymentDeadline,
-        checkOut: fromDbDate(b.checkOut),
-      },
-      "CANCEL",
-      now,
-    );
+    const next = applyEvent(clock, "CANCEL", now);
     const res = await tx.booking.updateMany({
       where: { id: b.id, status: b.status },
       data: { status: next.status, statusChangedAt: now },
     });
     if (res.count !== 1) throw new TransitionError("INVALID_TRANSITION", "booking changed concurrently");
+    return { deadlinePassed: false, expired: false };
   });
+  if (out.expired) await deps.notifier.notify("BOOKING_EXPIRED", bookingId);
+  if (out.deadlinePassed) throw new TransitionError("DEADLINE_PASSED");
 }

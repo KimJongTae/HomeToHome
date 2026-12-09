@@ -138,6 +138,56 @@ describe("withdrawBooking", () => {
     expect((await db.booking.findUniqueOrThrow({ where: { id: b.id } })).status).toBe("CONFIRMED");
   });
 
+  it("past the host response deadline: EXPIRED_NO_RESPONSE (committed), BOOKING_EXPIRED, DEADLINE_PASSED", async () => {
+    const s = await seedBookable();
+    const b = await db.booking.create({
+      data: rawBooking(s.roomId, s.guestIds[0], "2027-03-15", "2027-05-24", "REQUESTED",
+        { hostResponseDeadline: new Date(NOW.getTime() - 1000) }),
+    });
+    const notifier = createRecordingNotifier();
+    const p = withdrawBooking(db, s.guestIds[0], b.id, NOW, { notifier });
+    await expect(p).rejects.toBeInstanceOf(TransitionError);
+    await expect(p).rejects.toMatchObject({ code: "DEADLINE_PASSED" });
+    const after = await db.booking.findUniqueOrThrow({ where: { id: b.id } });
+    expect(after.status).toBe("EXPIRED_NO_RESPONSE");
+    expect(after.statusChangedAt?.toISOString()).toBe(NOW.toISOString());
+    expect(notifier.calls).toEqual([{ kind: "BOOKING_EXPIRED", bookingId: b.id }]);
+  });
+
+  it("past the payment deadline: EXPIRED_UNPAID (committed), BOOKING_EXPIRED, DEADLINE_PASSED", async () => {
+    const s = await seedBookable();
+    const b = await db.booking.create({
+      data: rawBooking(s.roomId, s.guestIds[0], "2027-03-15", "2027-05-24", "AWAITING_PAYMENT",
+        { paymentDeadline: new Date(NOW.getTime() - 1000) }),
+    });
+    const notifier = createRecordingNotifier();
+    await expect(withdrawBooking(db, s.guestIds[0], b.id, NOW, { notifier })).rejects.toMatchObject({
+      code: "DEADLINE_PASSED",
+    });
+    expect((await db.booking.findUniqueOrThrow({ where: { id: b.id } })).status).toBe("EXPIRED_UNPAID");
+    expect(notifier.calls).toEqual([{ kind: "BOOKING_EXPIRED", bookingId: b.id }]);
+
+    // Already expired in the DB: INVALID_TRANSITION, no second notification.
+    await expect(withdrawBooking(db, s.guestIds[0], b.id, NOW, { notifier })).rejects.toMatchObject({
+      code: "INVALID_TRANSITION",
+    });
+    expect(notifier.calls).toHaveLength(1);
+  });
+
+  it("another guest past the deadline: FORBIDDEN and nothing written", async () => {
+    const s = await seedBookable();
+    const b = await db.booking.create({
+      data: rawBooking(s.roomId, s.guestIds[0], "2027-03-15", "2027-05-24", "AWAITING_PAYMENT",
+        { paymentDeadline: new Date(NOW.getTime() - 1000) }),
+    });
+    const notifier = createRecordingNotifier();
+    await expect(withdrawBooking(db, s.guestIds[1], b.id, NOW, { notifier })).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+    expect((await db.booking.findUniqueOrThrow({ where: { id: b.id } })).status).toBe("AWAITING_PAYMENT");
+    expect(notifier.calls).toEqual([]);
+  });
+
   it("rejects another guest with FORBIDDEN", async () => {
     const s = await seedBookable();
     const b = await db.booking.create({ data: rawBooking(s.roomId, s.guestIds[0], "2027-03-15", "2027-05-24") });
