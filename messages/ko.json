@@ -4,7 +4,9 @@
     "switchLanguage": "English",
     "checkIn": "체크인",
     "checkOut": "체크아웃",
-    "submit": "검색"
+    "submit": "검색",
+    "district": "지역",
+    "anyDistrict": "전체 지역"
   },
   "meta": {
     "title": "hometohome — 서울 한 달 살기 방 찾기",
@@ -224,6 +226,107 @@
       "NOT_FOUND": "숙소를 찾을 수 없습니다.",
       "INVALID_TRANSITION": "이 숙소는 더 이상 검수 대기 상태가 아닙니다.",
       "UNKNOWN": "문제가 발생했습니다. 다시 시도해 주세요."
+    }
+  },
+  "search": {
+    "title": "방 검색",
+    "filters": {
+      "heading": "필터",
+      "checkIn": "체크인",
+      "checkOut": "체크아웃",
+      "district": "지역",
+      "anyDistrict": "전체 지역",
+      "minRent": "최소 월세 (원)",
+      "maxRent": "최대 월세 (원)",
+      "gender": "성별 정책",
+      "genderAny": "전체",
+      "genderFemale": "여성",
+      "genderMale": "남성",
+      "roomType": "방 유형",
+      "anyRoomType": "전체 유형",
+      "occupants": "입주 인원",
+      "submit": "검색"
+    },
+    "issues": {
+      "INVALID_DATE": "날짜가 올바르지 않아 무시했습니다.",
+      "INVALID_RANGE": "체크인과 그보다 늦은 체크아웃 날짜를 모두 입력해 주세요. 날짜는 무시했습니다.",
+      "STAY_TOO_SHORT": "최소 숙박 기간은 1개월입니다. 날짜는 무시했습니다.",
+      "STAY_TOO_LONG": "최대 숙박 기간은 6개월입니다. 날짜는 무시했습니다.",
+      "UNKNOWN_DISTRICT": "알 수 없는 지역이라 무시했습니다."
+    },
+    "card": {
+      "perMonth": "{price} / 월",
+      "deposit": "보증금 {price}",
+      "total": "합계 {price}",
+      "occupants": "최대 {count}명"
+    },
+    "results": {
+      "count": "{count, plural, =0 {검색 결과가 없습니다} other {방 #개}}",
+      "empty": "조건에 맞는 방이 없습니다. 필터를 바꿔 보세요."
+    },
+    "pagination": {
+      "label": "페이지 이동",
+      "prev": "이전",
+      "next": "다음",
+      "page": "{pages}쪽 중 {page}쪽"
+    },
+    "tabs": {
+      "list": "목록",
+      "map": "지도"
+    },
+    "map": {
+      "noKey": "Google Maps 키가 설정되지 않아 지도를 표시할 수 없습니다.",
+      "label": "검색 결과 지도"
+    },
+    "photoAlt": "{title} 사진"
+  },
+  "property": {
+    "backToSearch": "검색으로 돌아가기",
+    "district": "지역",
+    "genderPolicy": "성별 정책",
+    "gender": {
+      "ANY": "누구나",
+      "FEMALE_ONLY": "여성 전용",
+      "MALE_ONLY": "남성 전용"
+    },
+    "amenities": "편의시설",
+    "rules": "하우스 규칙",
+    "photos": "사진",
+    "photoAlt": "사진 {n}",
+    "rooms": "방",
+    "noRooms": "현재 이용 가능한 방이 없습니다.",
+    "room": {
+      "rent": "월세",
+      "deposit": "보증금",
+      "availableFrom": "입주 가능일",
+      "maxOccupants": "최대 인원"
+    },
+    "location": "대략적인 위치",
+    "locationHint": "정확한 주소는 예약이 확정된 뒤에 안내됩니다.",
+    "map": {
+      "noKey": "Google Maps 키가 설정되지 않아 지도를 표시할 수 없습니다."
+    },
+    "preview": {
+      "heading": "가격 미리보기",
+      "room": "방",
+      "checkIn": "체크인",
+      "checkOut": "체크아웃",
+      "duration": "{months}개월 + {nights}박",
+      "durationMonths": "{months}개월",
+      "rent": "숙박료",
+      "deposit": "보증금",
+      "total": "합계",
+      "apply": "신청하기",
+      "comingSoon": "곧 열립니다",
+      "pickDates": "날짜를 선택하면 가격을 볼 수 있습니다."
+    },
+    "errors": {
+      "INVALID_RANGE": "체크아웃은 체크인 이후여야 합니다.",
+      "STAY_TOO_SHORT": "최소 숙박 기간은 1개월입니다.",
+      "STAY_TOO_LONG": "최대 숙박 기간은 6개월입니다."
+    },
+    "meta": {
+      "notFoundTitle": "숙소를 찾을 수 없습니다"
     }
   }
 }

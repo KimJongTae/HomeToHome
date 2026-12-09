@@ -4,7 +4,9 @@
     "switchLanguage": "한국어",
     "checkIn": "Check-in",
     "checkOut": "Check-out",
-    "submit": "Search"
+    "submit": "Search",
+    "district": "District",
+    "anyDistrict": "Any district"
   },
   "meta": {
     "title": "hometohome — Rooms in Seoul for monthly stays",
@@ -224,6 +226,107 @@
       "NOT_FOUND": "We couldn't find that property.",
       "INVALID_TRANSITION": "This property is no longer waiting for review.",
       "UNKNOWN": "Something went wrong. Please try again."
+    }
+  },
+  "search": {
+    "title": "Search rooms",
+    "filters": {
+      "heading": "Filters",
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
+      "district": "District",
+      "anyDistrict": "Any district",
+      "minRent": "Min monthly rent (KRW)",
+      "maxRent": "Max monthly rent (KRW)",
+      "gender": "Gender policy",
+      "genderAny": "Any",
+      "genderFemale": "Women",
+      "genderMale": "Men",
+      "roomType": "Room type",
+      "anyRoomType": "Any type",
+      "occupants": "Occupants",
+      "submit": "Search"
+    },
+    "issues": {
+      "INVALID_DATE": "Those dates are not valid, so they were ignored.",
+      "INVALID_RANGE": "Please give both a check-in and a later check-out date. Dates were ignored.",
+      "STAY_TOO_SHORT": "Minimum stay is 1 month. Dates were ignored.",
+      "STAY_TOO_LONG": "Maximum stay is 6 months. Dates were ignored.",
+      "UNKNOWN_DISTRICT": "That district is not recognized, so it was ignored."
+    },
+    "card": {
+      "perMonth": "{price} / month",
+      "deposit": "Deposit {price}",
+      "total": "Total {price}",
+      "occupants": "Up to {count, plural, one {# person} other {# people}}"
+    },
+    "results": {
+      "count": "{count, plural, =0 {No rooms found} one {# room found} other {# rooms found}}",
+      "empty": "No rooms match your search. Try changing the filters."
+    },
+    "pagination": {
+      "label": "Pagination",
+      "prev": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {pages}"
+    },
+    "tabs": {
+      "list": "List",
+      "map": "Map"
+    },
+    "map": {
+      "noKey": "The map is unavailable because no Google Maps key is configured.",
+      "label": "Map of results"
+    },
+    "photoAlt": "Photo of {title}"
+  },
+  "property": {
+    "backToSearch": "Back to search",
+    "district": "District",
+    "genderPolicy": "Gender policy",
+    "gender": {
+      "ANY": "Anyone",
+      "FEMALE_ONLY": "Women only",
+      "MALE_ONLY": "Men only"
+    },
+    "amenities": "Amenities",
+    "rules": "House rules",
+    "photos": "Photos",
+    "photoAlt": "Photo {n}",
+    "rooms": "Rooms",
+    "noRooms": "No rooms are available right now.",
+    "room": {
+      "rent": "Monthly rent",
+      "deposit": "Deposit",
+      "availableFrom": "Available from",
+      "maxOccupants": "Max occupants"
+    },
+    "location": "Approximate location",
+    "locationHint": "The exact address is shared after a booking is confirmed.",
+    "map": {
+      "noKey": "The map is unavailable because no Google Maps key is configured."
+    },
+    "preview": {
+      "heading": "Price preview",
+      "room": "Room",
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
+      "duration": "{months, plural, one {# month} other {# months}} + {nights, plural, one {# night} other {# nights}}",
+      "durationMonths": "{months, plural, one {# month} other {# months}}",
+      "rent": "Rent",
+      "deposit": "Deposit",
+      "total": "Total",
+      "apply": "Apply",
+      "comingSoon": "Coming soon",
+      "pickDates": "Pick your dates to see the price."
+    },
+    "errors": {
+      "INVALID_RANGE": "Check-out must be after check-in.",
+      "STAY_TOO_SHORT": "Minimum stay is 1 month.",
+      "STAY_TOO_LONG": "Maximum stay is 6 months."
+    },
+    "meta": {
+      "notFoundTitle": "Property not found"
     }
   }
 }
