@@ -519,3 +519,26 @@ expect(authorize({ ...u, isAdmin: true }, 'admin').isAdmin).toBe(true);
 - **Plan 3:** 숙소 상세의 "신청하기" 버튼을 활성화한다.
 - **Plan 3:** 예약이 CONFIRMED가 되면 정확한 주소를 공개하는 화면을 만든다. Plan 2의 공개 DTO에는 주소가 없으므로, 예약 상세 전용 조회를 따로 만든다.
 - **Plan 3:** 이메일 발송은 Task 2의 `EmailSender`를 재사용한다.
+
+### 실행 후 기록: 다음 Plan으로 넘기는 사항
+
+**Plan 3 (예약·결제) — 먼저 할 것**
+- 승인(approve) 트랜잭션 순서: Room 행을 `FOR UPDATE`로 잠근다(`addRoomBlock`과 같은 잠금, 잠금 순서는 Property → Room). 기한 지난 AWAITING_PAYMENT를 `EXPIRED_UNPAID`로 먼저 기록한다. 그다음 RoomBlock, `availableFrom`, 방 ACTIVE, 숙소 PUBLISHED를 확인한다. 이 네 가지는 DB 제약이 막지 않는다.
+- 겹침 판정은 `src/server/bookings/overlap.ts`의 `liveBookingOverlapWhere`를 재사용한다(검색·막은 기간과 같은 규칙).
+- 신청 시 검증: 과거 입주일 거부(`todayInSeoul`), 가격은 서버에서 다시 계산(PricePreview 값을 믿지 않음), `maxOccupants` 재확인.
+- 정확한 주소 공개는 예약 전용 조회로 따로 만든다. 공개 DTO는 넓히지 않는다.
+- 진행 중 예약이 있는 방의 비활성화, `availableFrom` 변경, 숙소 숨김을 어떻게 처리할지 정한다.
+- `src/server/**`에 `import "server-only"`를 추가한다(패키지 설치).
+- 회원가입·정보 수정에서 `isHost`/`isAdmin` 입력이 거부되는지 회귀 테스트를 추가한다.
+- 테스트의 `@db.Date` 시드는 `toDbDate`로 쓴다.
+- 막은 기간 목록에 끝 날짜가 포함되지 않는다는 표시를 붙인다. 호스트 화면의 하드코딩 문자열을 마저 정리한다.
+
+**Plan 4 (정산·배포·운영)**
+- Vercel 요청 본문 한도(약 4.5MB)와 사진 5MB 규칙 충돌: `@vercel/blob/client` 직접 업로드로 바꾸거나 한도를 4MB로 낮춘다.
+- 운영 환경변수 `BLOB_PUBLIC_HOSTNAME`(이 프로젝트 Blob 저장소의 정확한 호스트명)이 필수다.
+- `ADMIN_EMAILS`에서 빠진 사람의 관리자 권한을 회수한다(관리자에게 환불 권한이 생기기 전에).
+- Better Auth 요청 제한을 공유 저장소로 바꾼다(magic-link 메일 폭탄 방지). `findOnMapAction`에도 요청 제한을 둔다.
+- magic-link 토큰 해시 저장, Google OAuth 토큰 암호화(`storeToken: "hashed"`, `encryptOAuthTokens`). 해시를 켜면 e2e `loginAs`를 고쳐야 한다.
+- 정산 계좌 변경 시 호스트에게 알림 메일을 보낸다. 계좌번호 복호화 실패 처리, 마스킹 값 유지 규칙을 더 엄격히 한다.
+- 지도 `mapId`를 환경변수로 바꾼다. 업로드 고아 파일을 정리한다. e2e는 CI에서 `next build && next start`로 돌린다.
+- 한국어 문구를 원어민이 검토한다. 운영 메일 설정 오류를 시작 시점에 알린다. Google은 ID와 secret이 둘 다 있을 때만 켠다.
