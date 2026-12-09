@@ -240,16 +240,20 @@ export async function getHostProperty(
   };
 }
 
-/** Only Vercel Blob public stores may be referenced by absolute URL. */
-const BLOB_HOST_SUFFIX = ".public.blob.vercel-storage.com";
 const SAFE_LOCAL_PHOTO = /^\/uploads\/[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
+/**
+ * Local `/uploads/<file>` paths, or https URLs whose hostname equals
+ * BLOB_PUBLIC_HOSTNAME exactly (our own Vercel Blob store). When the variable is
+ * unset, every absolute URL is rejected.
+ */
 function isAllowedPhotoUrl(url: string): boolean {
   if (SAFE_LOCAL_PHOTO.test(url)) return !url.includes("..");
-  if (!url.startsWith("https://")) return false;
+  const blobHost = process.env.BLOB_PUBLIC_HOSTNAME?.trim().toLowerCase();
+  if (!blobHost || !url.startsWith("https://")) return false;
   try {
     const u = new URL(url);
-    return u.protocol === "https:" && u.hostname.endsWith(BLOB_HOST_SUFFIX);
+    return u.protocol === "https:" && u.hostname === blobHost;
   } catch {
     return false;
   }

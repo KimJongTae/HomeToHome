@@ -29,6 +29,10 @@ export interface PhotoStorage {
 /** Vercel Blob when BLOB_READ_WRITE_TOKEN is set, otherwise the local public/uploads dir. */
 export async function getPhotoStorage(): Promise<PhotoStorage> {
   if (process.env.BLOB_READ_WRITE_TOKEN) {
+    // setPhotos only accepts https URLs on this exact host; fail at upload, not at save.
+    if (!process.env.BLOB_PUBLIC_HOSTNAME) {
+      throw new Error("BLOB_PUBLIC_HOSTNAME must be set when BLOB_READ_WRITE_TOKEN is set");
+    }
     const { BlobPhotoStorage } = await import("./blob-photo-storage");
     return new BlobPhotoStorage();
   }

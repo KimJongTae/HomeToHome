@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { db, seedTwoHosts } from "./setup";
 import {
   createProperty, getHostProperty, listHostProperties, setPropertyHidden,
@@ -159,7 +159,32 @@ describe("property-service", () => {
     ]) {
       expect(await code(setPhotos(db, h, { propertyId: id }, [bad])), bad).toBe("INVALID_PHOTO_URL");
     }
-    await setPhotos(db, h, { propertyId: id }, ["https://x.public.blob.vercel-storage.com/a.jpg", "/uploads/ok-1.webp"]);
+    await setPhotos(db, h, { propertyId: id }, ["/uploads/ok-1.webp"]);
+  });
+
+  it("accepts https photos only from the exact BLOB_PUBLIC_HOSTNAME", async () => {
+    const { hostA } = await seedTwoHosts();
+    const h = hostA.hostProfileId;
+    const id = await readyProperty(h);
+    const ours = "https://abc123.public.blob.vercel-storage.com/photos/a.jpg";
+    try {
+      vi.stubEnv("BLOB_PUBLIC_HOSTNAME", "");
+      expect(await code(setPhotos(db, h, { propertyId: id }, [ours])), "unset").toBe("INVALID_PHOTO_URL");
+
+      vi.stubEnv("BLOB_PUBLIC_HOSTNAME", "abc123.public.blob.vercel-storage.com");
+      for (const bad of [
+        "https://other.public.blob.vercel-storage.com/photos/a.jpg",
+        "https://x.abc123.public.blob.vercel-storage.com/a.jpg",
+        "https://abc123.public.blob.vercel-storage.com.evil.com/a.jpg",
+        "http://abc123.public.blob.vercel-storage.com/a.jpg",
+      ]) {
+        expect(await code(setPhotos(db, h, { propertyId: id }, [bad])), bad).toBe("INVALID_PHOTO_URL");
+      }
+      await setPhotos(db, h, { propertyId: id }, [ours, "/uploads/ok-1.webp"]);
+      expect((await db.property.findUniqueOrThrow({ where: { id } })).photos).toEqual([ours, "/uploads/ok-1.webp"]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("ListingError is an Error with a code", () => {
