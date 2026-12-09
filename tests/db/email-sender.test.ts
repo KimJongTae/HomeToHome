@@ -23,6 +23,7 @@ describe("email senders log to EmailLog", () => {
 
   it("records FAILED with the error and rethrows when delivery fails", async () => {
     const sender = withEmailLog(db, {
+      name: "console",
       deliver: async () => {
         throw new Error("boom");
       },

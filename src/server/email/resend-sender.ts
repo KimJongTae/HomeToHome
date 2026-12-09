@@ -4,6 +4,7 @@ import type { EmailTransport } from "./sender";
 export function createResendTransport(apiKey: string, from: string): EmailTransport {
   const resend = new Resend(apiKey);
   return {
+    name: "resend",
     async deliver(msg) {
       const { error } = await resend.emails.send({
         from,

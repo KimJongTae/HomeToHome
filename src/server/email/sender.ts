@@ -19,6 +19,7 @@ export interface EmailSender {
 
 /** Delivers one message. Returns the EmailLog result string on success, throws on failure. */
 export type EmailTransport = {
+  name: "console" | "resend";
   deliver(msg: EmailMessage): Promise<"SENT" | "LOGGED">;
 };
 
@@ -58,11 +59,39 @@ export function withEmailLog(db: PrismaClient, transport: EmailTransport): Email
   };
 }
 
-/** Resend when RESEND_API_KEY is set, otherwise the console transport. Both log to EmailLog. */
+type EmailEnv = Partial<Record<"NODE_ENV" | "RESEND_API_KEY" | "EMAIL_FROM", string>>;
+
+/**
+ * Resend when RESEND_API_KEY is set. The console transport (which prints sign-in links)
+ * is a dev/test fallback only: in production a missing RESEND_API_KEY or EMAIL_FROM
+ * is a configuration error.
+ */
+export function selectEmailTransport(env: EmailEnv): EmailTransport {
+  if (env.NODE_ENV === "production") {
+    const missing = (["RESEND_API_KEY", "EMAIL_FROM"] as const).filter((k) => !env[k]);
+    if (missing.length > 0) {
+      throw new Error(
+        `Email is not configured: set ${missing.join(" and ")} (the console email fallback is disabled in production).`,
+      );
+    }
+  }
+  if (env.RESEND_API_KEY) {
+    return createResendTransport(env.RESEND_API_KEY, env.EMAIL_FROM ?? "hometohome <onboarding@resend.dev>");
+  }
+  return createConsoleTransport();
+}
+
+/**
+ * Selected transport wrapped with EmailLog recording. Selection is deferred to the first
+ * send so `next build` (NODE_ENV=production, no email secrets) can import auth.ts;
+ * a misconfigured production server fails on its first email with the error above.
+ */
 export function getEmailSender(db: PrismaClient): EmailSender {
-  const apiKey = process.env.RESEND_API_KEY;
-  const transport = apiKey
-    ? createResendTransport(apiKey, process.env.EMAIL_FROM ?? "hometohome <onboarding@resend.dev>")
-    : createConsoleTransport();
-  return withEmailLog(db, transport);
+  let sender: EmailSender | undefined;
+  return {
+    send(msg) {
+      sender ??= withEmailLog(db, selectEmailTransport(process.env));
+      return sender.send(msg);
+    },
+  };
 }
