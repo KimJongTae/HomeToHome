@@ -59,5 +59,20 @@
     "saved": "Saved.",
     "error": "Could not save. Please try again.",
     "signOut": "Sign out"
+  },
+  "hostRegister": {
+    "title": "Become a host",
+    "intro": "Enter the account where you want to receive payouts.",
+    "phone": "Phone number",
+    "bankName": "Bank",
+    "accountNumber": "Account number",
+    "accountNumberHint": "Digits and hyphens only. It is stored encrypted.",
+    "accountNumberHintExisting": "Only the last 4 digits are shown. Leave it as is to keep the current account, or enter a new number to replace it.",
+    "accountHolder": "Account holder",
+    "submit": "Register",
+    "update": "Save",
+    "submitting": "Saving…",
+    "invalid": "Please check your input and try again.",
+    "error": "Could not save. Please try again."
   }
 }

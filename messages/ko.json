@@ -59,5 +59,20 @@
     "saved": "저장했습니다.",
     "error": "저장하지 못했습니다. 다시 시도해 주세요.",
     "signOut": "로그아웃"
+  },
+  "hostRegister": {
+    "title": "호스트 등록",
+    "intro": "정산금을 받을 계좌를 입력해 주세요.",
+    "phone": "전화번호",
+    "bankName": "은행",
+    "accountNumber": "계좌번호",
+    "accountNumberHint": "숫자와 하이픈만 입력할 수 있습니다. 암호화해서 저장합니다.",
+    "accountNumberHintExisting": "뒤 4자리만 표시됩니다. 그대로 두면 기존 계좌를 유지하고, 새 번호를 입력하면 교체합니다.",
+    "accountHolder": "예금주",
+    "submit": "등록",
+    "update": "저장",
+    "submitting": "저장 중…",
+    "invalid": "입력값을 확인한 뒤 다시 시도해 주세요.",
+    "error": "저장하지 못했습니다. 다시 시도해 주세요."
   }
 }
