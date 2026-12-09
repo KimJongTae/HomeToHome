@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import {
   approveBookingAction,
@@ -37,7 +37,9 @@ export function RequestCard({ request: r }: { request: RequestCardData }) {
     {},
   );
   const busy = approving || declining;
-  const error = approveState.error ?? declineState.error;
+  // Show only the error of the most recently submitted form.
+  const [last, setLast] = useState<"approve" | "decline" | null>(null);
+  const error = (last === "decline" ? declineState : approveState).error;
 
   return (
     <li data-testid="request-item" className="flex flex-col gap-3 rounded-md border p-4">
@@ -58,12 +60,22 @@ export function RequestCard({ request: r }: { request: RequestCardData }) {
         {r.hostResponseDeadline && <DeadlineCountdown deadline={r.hostResponseDeadline} />}
       </div>
       <div className="flex gap-2">
-        <form action={approve}>
+        <form
+          action={(fd) => {
+            setLast("approve");
+            approve(fd);
+          }}
+        >
           <Button type="submit" disabled={busy}>
             {approving ? t("approving") : t("approve")}
           </Button>
         </form>
-        <form action={decline}>
+        <form
+          action={(fd) => {
+            setLast("decline");
+            decline(fd);
+          }}
+        >
           <Button type="submit" variant="outline" disabled={busy}>
             {declining ? t("declining") : t("decline")}
           </Button>
@@ -71,7 +83,7 @@ export function RequestCard({ request: r }: { request: RequestCardData }) {
       </div>
       {error && (
         <p role="alert" className="text-sm text-destructive">
-          {tErr(error)}
+          {tErr.has(error) ? tErr(error) : tErr("UNKNOWN")}
         </p>
       )}
     </li>

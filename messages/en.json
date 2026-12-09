@@ -216,18 +216,17 @@
         "NOT_BOOKABLE": "This room is not open for booking right now.",
         "INVALID_INPUT": "Something was wrong with the request. Please try again.",
         "NOT_HOST": "Only hosts can respond to requests.",
-        "UNKNOWN": "Something went wrong. Please try again."
+        "UNKNOWN": "Something went wrong. Please try again.",
+        "CHECK_IN_TOO_SOON": "The check-in date has already passed, so this request can no longer be approved."
       }
     },
     "tenants": {
       "title": "Tenants",
-      "empty": "No tenants yet.",
       "current": "Current",
       "upcoming": "Upcoming",
       "past": "Past",
       "none": "None",
-      "dates": "{checkIn} – {checkOut}",
-      "guest": "Guest"
+      "dates": "{checkIn} – {checkOut}"
     }
   },
   "admin": {
