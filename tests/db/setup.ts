@@ -8,6 +8,7 @@ if (!url) throw new Error("TEST_DATABASE_URL is not set");
 export const db = createPrismaClient(url);
 
 const TABLES = [
+  "Session", "Account", "Verification",
   "EmailLog", "WebhookEvent", "Refund", "Payout", "Payment", "Booking",
   "RoomBlock", "Room", "Property", "HostProfile", "User", "PolicySetting",
 ];

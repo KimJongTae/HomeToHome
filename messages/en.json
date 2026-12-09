@@ -15,11 +15,49 @@
     "search": "Search",
     "signIn": "Sign in",
     "switchLanguage": "한국어",
-    "switchLanguageLabel": "Switch language to Korean"
+    "switchLanguageLabel": "Switch language to Korean",
+    "account": "Account",
+    "hostDashboard": "Host dashboard",
+    "adminReviews": "Reviews"
   },
   "forbidden": {
     "title": "Access denied",
     "description": "You don't have permission to view this page.",
     "backHome": "Back to home"
+  },
+  "email": {
+    "magicLink": {
+      "subject": "Sign in to hometohome",
+      "intro": "Click the button below to sign in to hometohome.",
+      "button": "Sign in",
+      "expiry": "This link expires in {minutes} minutes and can be used once.",
+      "ignore": "If you didn't request this, you can ignore this email."
+    }
+  },
+  "signIn": {
+    "title": "Sign in",
+    "description": "We'll email you a sign-in link. No password needed.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@example.com",
+    "submit": "Email me a sign-in link",
+    "sending": "Sending…",
+    "sent": "Check your inbox. We sent a sign-in link to {email}. It expires in 15 minutes.",
+    "error": "Something went wrong. Please try again.",
+    "linkError": "That sign-in link is invalid or has expired. Please request a new one.",
+    "or": "or",
+    "google": "Continue with Google"
+  },
+  "account": {
+    "title": "Account",
+    "emailLabel": "Email",
+    "nameLabel": "Name",
+    "localeLabel": "Preferred language",
+    "localeEn": "English",
+    "localeKo": "한국어",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "error": "Could not save. Please try again.",
+    "signOut": "Sign out"
   }
 }
