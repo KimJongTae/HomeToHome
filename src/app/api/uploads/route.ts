@@ -1,6 +1,7 @@
 import { getSessionUser } from "@/server/auth/session";
 import { sniffImageType } from "@/server/storage/sniff-image";
 import { getPhotoStorage, validatePhoto } from "@/server/storage/photo-storage";
+import { sanitizeImage } from "@/server/storage/sanitize-image";
 
 const MAX_REQUEST_BYTES = 6 * 1024 * 1024;
 
@@ -36,9 +37,17 @@ export async function POST(request: Request) {
 
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (sniffImageType(bytes) !== file.type) return json({ error: "BAD_TYPE" }, 400);
+
+  // Re-encode to drop EXIF/GPS and other metadata; undecodable bytes are BAD_TYPE.
+  let clean: Uint8Array;
+  try {
+    clean = await sanitizeImage(bytes, file.type);
+  } catch {
+    return json({ error: "BAD_TYPE" }, 400);
+  }
   try {
     const storage = await getPhotoStorage();
-    const { url } = await storage.put({ bytes, contentType: file.type, ownerUserId: user.id });
+    const { url } = await storage.put({ bytes: clean, contentType: file.type });
     return json({ url }, 200);
   } catch (e) {
     // Log only the error message, never the file bytes.

@@ -6,7 +6,7 @@ import { extensionFor, type PhotoStorage } from "./photo-storage";
 export class LocalPhotoStorage implements PhotoStorage {
   constructor(private readonly dir = path.join(process.cwd(), "public", "uploads")) {}
 
-  async put(file: { bytes: Uint8Array; contentType: string; ownerUserId: string }) {
+  async put(file: { bytes: Uint8Array; contentType: string }) {
     const name = `${crypto.randomUUID()}.${extensionFor(file.contentType)}`;
     await mkdir(this.dir, { recursive: true });
     await writeFile(path.join(this.dir, name), file.bytes);

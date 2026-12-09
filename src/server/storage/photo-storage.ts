@@ -22,11 +22,8 @@ export function extensionFor(contentType: string): string {
 }
 
 export interface PhotoStorage {
-  put(file: {
-    bytes: Uint8Array;
-    contentType: string;
-    ownerUserId: string;
-  }): Promise<{ url: string }>;
+  /** Stores already-sanitized bytes under a random key; the key never carries a user id. */
+  put(file: { bytes: Uint8Array; contentType: string }): Promise<{ url: string }>;
 }
 
 /** Vercel Blob when BLOB_READ_WRITE_TOKEN is set, otherwise the local public/uploads dir. */
