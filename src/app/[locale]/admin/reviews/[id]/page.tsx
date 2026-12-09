@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import { hasLocale } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ReviewForm } from "@/components/admin/review-form";
+import type { PropertyStatusValue } from "@/components/host/status-badge";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import {
@@ -28,7 +29,7 @@ async function load(id: string): Promise<ReviewDetail> {
   try {
     return await getReviewDetail(prisma, id);
   } catch (e) {
-    if (e instanceof ListingError) notFound();
+    if (e instanceof ListingError && e.code === "NOT_FOUND") notFound();
     throw e;
   }
 }
@@ -39,6 +40,10 @@ async function Content({ params }: { params: PageProps<"/[locale]/admin/reviews/
   setRequestLocale(locale);
   await requireAdmin();
   const t = await getTranslations("admin.detail");
+  const tStatus = await getTranslations("host.status");
+  const tType = await getTranslations("host.room.types");
+  const format = await getFormatter();
+  const krw = (n: number) => format.number(n, { style: "currency", currency: "KRW", maximumFractionDigits: 0 });
   const p = await load(id);
   const photos = [...p.photos, ...p.rooms.flatMap((r) => r.photos)];
 
@@ -46,7 +51,7 @@ async function Content({ params }: { params: PageProps<"/[locale]/admin/reviews/
     <>
       <Link href="/admin/reviews" className="text-sm underline">{t("back")}</Link>
       <h1 className="text-xl font-semibold">{p.title}</h1>
-      <p className="text-sm text-muted-foreground">{t("status", { status: p.status })}</p>
+      <p className="text-sm text-muted-foreground">{t("status", { status: tStatus(p.status as PropertyStatusValue) })}</p>
 
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
         <dt className="font-medium">{t("host")}</dt>
@@ -66,9 +71,9 @@ async function Content({ params }: { params: PageProps<"/[locale]/admin/reviews/
         <ul className="flex flex-col gap-2">
           {p.rooms.map((r) => (
             <li key={r.id} className="rounded-md border p-3 text-sm">
-              <p className="font-medium">{r.name} · {r.type}</p>
-              <p>{t("rent")}: {r.monthlyRentKrw.toLocaleString(locale)} KRW</p>
-              <p>{t("deposit")}: {r.depositKrw.toLocaleString(locale)} KRW</p>
+              <p className="font-medium">{r.name} · {tType(r.type as "PRIVATE" | "SHARED" | "STUDIO")}</p>
+              <p>{t("rent")}: {krw(r.monthlyRentKrw)}</p>
+              <p>{t("deposit")}: {krw(r.depositKrw)}</p>
               <p>{t("availableFrom")}: {r.availableFrom}</p>
               <p>{t("maxOccupants")}: {r.maxOccupants}</p>
             </li>
