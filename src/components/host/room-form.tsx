@@ -38,17 +38,19 @@ export function RoomForm({
   const t = useTranslations("host.room");
   const tc = useTranslations("host.common");
   const [state, formAction, pending] = useActionState<HostActionState, FormData>(action, {});
+  // After a failed submit React resets uncontrolled fields, so show what was submitted.
+  const v = (name: string, fallback: string) => state.values?.[name] ?? fallback;
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <Label htmlFor="name">{t("name")}</Label>
-        <Input id="name" name="name" defaultValue={defaults.name} required maxLength={50}
+        <Input id="name" name="name" defaultValue={v("name", defaults.name)} required maxLength={50}
           aria-invalid={fieldInvalid(state, "name")} />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="type">{t("type")}</Label>
-        <select id="type" name="type" defaultValue={defaults.type} className={selectClass}>
+        <select id="type" name="type" defaultValue={v("type", defaults.type)} className={selectClass}>
           {TYPES.map((x) => (
             <option key={x} value={x}>{t(`types.${x}`)}</option>
           ))}
@@ -57,23 +59,23 @@ export function RoomForm({
       <div className="flex flex-col gap-2">
         <Label htmlFor="monthlyRentKrw">{t("monthlyRent")}</Label>
         <Input id="monthlyRentKrw" name="monthlyRentKrw" type="number" step={1} min={100000}
-          max={20000000} defaultValue={defaults.monthlyRentKrw} required
+          max={20000000} defaultValue={v("monthlyRentKrw", defaults.monthlyRentKrw)} required
           aria-invalid={fieldInvalid(state, "monthlyRentKrw")} />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="depositKrw">{t("deposit")}</Label>
         <Input id="depositKrw" name="depositKrw" type="number" step={1} min={0} max={100000000}
-          defaultValue={defaults.depositKrw} required aria-invalid={fieldInvalid(state, "depositKrw")} />
+          defaultValue={v("depositKrw", defaults.depositKrw)} required aria-invalid={fieldInvalid(state, "depositKrw")} />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="availableFrom">{t("availableFrom")}</Label>
-        <Input id="availableFrom" name="availableFrom" type="date" defaultValue={defaults.availableFrom}
+        <Input id="availableFrom" name="availableFrom" type="date" defaultValue={v("availableFrom", defaults.availableFrom)}
           required aria-invalid={fieldInvalid(state, "availableFrom")} />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="maxOccupants">{t("maxOccupants")}</Label>
         <Input id="maxOccupants" name="maxOccupants" type="number" step={1} min={1} max={10}
-          defaultValue={defaults.maxOccupants} required aria-invalid={fieldInvalid(state, "maxOccupants")} />
+          defaultValue={v("maxOccupants", defaults.maxOccupants)} required aria-invalid={fieldInvalid(state, "maxOccupants")} />
       </div>
       <Button type="submit" disabled={pending}>{pending ? tc("saving") : t("save")}</Button>
       {state.ok && <p role="status" className="text-sm">{tc("saved")}</p>}

@@ -59,4 +59,14 @@ test("host registers, lists a property with a room, submits it and blocks dates"
   await page.getByRole("button", { name: "Add block" }).click();
   await expect(page.getByTestId("block-list")).toContainText("2027-05-01");
   await expect(page.getByTestId("block-list")).toContainText("2027-05-10");
+
+  // 7. An overlapping block is rejected with a message and the typed dates stay.
+  await page.getByLabel("Block from").fill("2027-05-05");
+  await page.getByLabel("Block until").fill("2027-05-08");
+  await page.getByRole("button", { name: "Add block" }).click();
+  await expect(
+    page.getByText("Those dates overlap a booking or an existing block."),
+  ).toBeVisible();
+  await expect(page.getByLabel("Block from")).toHaveValue("2027-05-05");
+  await expect(page.getByLabel("Block until")).toHaveValue("2027-05-08");
 });

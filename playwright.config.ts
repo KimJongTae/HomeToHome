@@ -1,12 +1,11 @@
 import "dotenv/config";
+import { assertTestDatabase } from "./e2e/helpers/test-db";
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
 const testDb = process.env.TEST_DATABASE_URL;
 if (!testDb) throw new Error("TEST_DATABASE_URL is not set");
-if (testDb === process.env.DATABASE_URL) {
-  throw new Error("TEST_DATABASE_URL must differ from DATABASE_URL");
-}
+assertTestDatabase(testDb, process.env.DATABASE_URL);
 
 export default defineConfig({
   testDir: "./e2e",

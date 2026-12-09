@@ -26,7 +26,24 @@ import {
 } from "@/server/listings/room-service";
 
 /** `error` is a key under host.errors. */
-export type HostActionState = { error?: string; fields?: string[]; ok?: boolean };
+export type HostActionState = {
+  error?: string;
+  fields?: string[];
+  ok?: boolean;
+  /** Submitted text fields, echoed on failure so forms can keep what the user typed. */
+  values?: Record<string, string>;
+};
+
+/** Text entries of a submitted form. */
+function echo(fd: FormData): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of fd.entries()) if (typeof v === "string") out[k] = v;
+  return out;
+}
+
+/** Adds the submitted values to a failed state. */
+const withValues = (s: HostActionState, fd: FormData): HostActionState =>
+  s.ok ? s : { ...s, values: echo(fd) };
 
 /** The signed-in host's profile id; null for anonymous users and non-hosts (fail closed). */
 async function currentHostProfileId(): Promise<string | null> {
@@ -99,7 +116,7 @@ export async function createPropertyAction(
   const result = await guarded(async (hostProfileId) => {
     id = (await createProperty(prisma, hostProfileId, propertyInput(formData))).id;
   });
-  if (!result.ok) return result;
+  if (!result.ok) return withValues(result, formData);
   redirect(`/${await getLocale()}/host/properties/${id}`);
 }
 
@@ -108,7 +125,7 @@ export async function updatePropertyAction(
   _prev: HostActionState,
   formData: FormData,
 ): Promise<HostActionState> {
-  return guarded((h) => updateProperty(prisma, h, propertyId, propertyInput(formData)));
+  return withValues(await guarded((h) => updateProperty(prisma, h, propertyId, propertyInput(formData))), formData);
 }
 
 export async function submitPropertyAction(
@@ -137,7 +154,7 @@ export async function createRoomAction(
   const result = await guarded(async (h) => {
     id = (await createRoom(prisma, h, propertyId, roomInput(formData))).id;
   });
-  if (!result.ok) return result;
+  if (!result.ok) return withValues(result, formData);
   redirect(`/${await getLocale()}/host/properties/${propertyId}/rooms/${id}`);
 }
 
@@ -146,7 +163,7 @@ export async function updateRoomAction(
   _prev: HostActionState,
   formData: FormData,
 ): Promise<HostActionState> {
-  return guarded((h) => updateRoom(prisma, h, roomId, roomInput(formData)));
+  return withValues(await guarded((h) => updateRoom(prisma, h, roomId, roomInput(formData))), formData);
 }
 
 export async function setRoomActiveAction(
@@ -169,9 +186,12 @@ export async function addBlockAction(
     endDate: str(formData, "endDate"),
     ...(reason ? { reason } : {}),
   };
-  return guarded(async (h) => {
-    await addRoomBlock(prisma, h, roomId, input, new Date());
-  });
+  return withValues(
+    await guarded(async (h) => {
+      await addRoomBlock(prisma, h, roomId, input, new Date());
+    }),
+    formData,
+  );
 }
 
 export async function removeBlockAction(

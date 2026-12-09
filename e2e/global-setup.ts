@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import "dotenv/config";
 import pg from "pg";
+import { assertTestDatabase } from "./helpers/test-db";
 
 // Same list as tests/db/setup.ts. Never touches DATABASE_URL's database.
 const TABLES = [
@@ -12,9 +13,7 @@ const TABLES = [
 export default async function globalSetup() {
   const url = process.env.TEST_DATABASE_URL;
   if (!url) throw new Error("TEST_DATABASE_URL is not set");
-  if (url === process.env.DATABASE_URL) {
-    throw new Error("TEST_DATABASE_URL must differ from DATABASE_URL");
-  }
+  assertTestDatabase(url, process.env.DATABASE_URL);
   execFileSync("npx", ["prisma", "migrate", "deploy"], {
     env: { ...process.env, DATABASE_URL: url },
     stdio: "inherit",

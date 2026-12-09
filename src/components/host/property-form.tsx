@@ -51,6 +51,8 @@ export function PropertyForm({
   const tc = useTranslations("host.common");
   const locale = useLocale();
   const [state, formAction, pending] = useActionState<HostActionState, FormData>(action, {});
+  // After a failed submit React resets uncontrolled fields, so show what was submitted.
+  const v = (name: string, fallback: string) => state.values?.[name] ?? fallback;
   const [address, setAddress] = useState(defaults.address);
   const [lat, setLat] = useState(defaults.lat === null ? "" : String(defaults.lat));
   const [lng, setLng] = useState(defaults.lng === null ? "" : String(defaults.lng));
@@ -79,12 +81,12 @@ export function PropertyForm({
     <form action={formAction} className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <Label htmlFor="title">{t("title")}</Label>
-        <Input id="title" name="title" defaultValue={defaults.title} required maxLength={100}
+        <Input id="title" name="title" defaultValue={v("title", defaults.title)} required maxLength={100}
           aria-invalid={fieldInvalid(state, "title")} />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="description">{t("description")}</Label>
-        <Textarea id="description" name="description" defaultValue={defaults.description} required
+        <Textarea id="description" name="description" defaultValue={v("description", defaults.description)} required
           maxLength={5000} aria-invalid={fieldInvalid(state, "description")} />
       </div>
       <div className="flex flex-col gap-2">
@@ -101,7 +103,7 @@ export function PropertyForm({
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="district">{t("district")}</Label>
-        <select id="district" name="district" defaultValue={defaults.district} required className={selectClass}>
+        <select id="district" name="district" defaultValue={v("district", defaults.district)} required className={selectClass}>
           <option value="" disabled>{t("districtPlaceholder")}</option>
           {SEOUL_DISTRICTS.map((d) => (
             <option key={d.code} value={d.code}>{locale === "ko" ? d.ko : d.en}</option>
@@ -110,7 +112,7 @@ export function PropertyForm({
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="genderPolicy">{t("genderPolicy")}</Label>
-        <select id="genderPolicy" name="genderPolicy" defaultValue={defaults.genderPolicy} className={selectClass}>
+        <select id="genderPolicy" name="genderPolicy" defaultValue={v("genderPolicy", defaults.genderPolicy)} className={selectClass}>
           {GENDERS.map((g) => (
             <option key={g} value={g}>{t(`gender.${g}`)}</option>
           ))}
@@ -137,12 +139,12 @@ export function PropertyForm({
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="amenities">{t("amenities")}</Label>
-        <Input id="amenities" name="amenities" defaultValue={defaults.amenities}
+        <Input id="amenities" name="amenities" defaultValue={v("amenities", defaults.amenities)}
           aria-invalid={fieldInvalid(state, "amenities")} />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="rules">{t("rules")}</Label>
-        <Textarea id="rules" name="rules" defaultValue={defaults.rules} maxLength={2000}
+        <Textarea id="rules" name="rules" defaultValue={v("rules", defaults.rules)} maxLength={2000}
           aria-invalid={fieldInvalid(state, "rules")} />
       </div>
 

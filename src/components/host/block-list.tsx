@@ -53,19 +53,19 @@ export function BlockList({ roomId, blocks }: { roomId: string; blocks: BlockIte
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-2">
             <Label htmlFor="startDate">{t("from")}</Label>
-            <Input id="startDate" name="startDate" type="date" required
+            <Input id="startDate" name="startDate" type="date" required defaultValue={state.values?.startDate}
               aria-invalid={fieldInvalid(state, "startDate")} />
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="endDate">{t("until")}</Label>
-            <Input id="endDate" name="endDate" type="date" required
+            <Input id="endDate" name="endDate" type="date" required defaultValue={state.values?.endDate}
               aria-invalid={fieldInvalid(state, "endDate")} />
           </div>
         </div>
         <p className="text-sm text-muted-foreground">{t("hint")}</p>
         <div className="flex flex-col gap-2">
           <Label htmlFor="reason">{t("reason")}</Label>
-          <Input id="reason" name="reason" maxLength={200} />
+          <Input id="reason" name="reason" maxLength={200} defaultValue={state.values?.reason} />
         </div>
         <Button type="submit" disabled={pending}>{t("add")}</Button>
         <ActionError state={state} />

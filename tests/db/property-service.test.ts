@@ -155,7 +155,7 @@ describe("property-service", () => {
     const id = await readyProperty(h);
     for (const bad of [
       "javascript:alert(1)", "http://example.com/a.jpg", "data:image/png;base64,AAAA",
-      "/uploads/../secret", "/uploads/a/b.jpg", "//evil.com/a.jpg", "/other/a.jpg", "/uploads/",
+      "https://evil.example.com/x.jpg", "https://public.blob.vercel-storage.com.evil.com/a.jpg", "https://blob.vercel-storage.com/a.jpg", "/uploads/../secret", "/uploads/a/b.jpg", "//evil.com/a.jpg", "/other/a.jpg", "/uploads/",
     ]) {
       expect(await code(setPhotos(db, h, { propertyId: id }, [bad])), bad).toBe("INVALID_PHOTO_URL");
     }
