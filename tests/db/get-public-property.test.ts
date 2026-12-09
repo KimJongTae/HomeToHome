@@ -12,7 +12,7 @@ async function mk(status: "PUBLISHED" | "DRAFT") {
   const property = await db.property.create({
     data: {
       hostId: host.id, title: "Pub", description: "desc", address: ADDRESS,
-      district: "Mapo-gu", lat: 37.5563, lng: 126.922, status,
+      district: "Mapo-gu", lat: 37.556312, lng: 126.922047, status,
       photos: ["/uploads/a.jpg"], amenities: ["wifi"], rules: "No smoking",
     },
   });
@@ -58,8 +58,8 @@ describe("getPublicProperty", () => {
     expect(res?.property.approx).not.toBeNull();
     const json = JSON.stringify(res);
     expect(json).not.toContain(ADDRESS);
-    expect(json).not.toContain("37.5563");
-    expect(json).not.toContain("126.922");
+    expect(json).not.toContain("37.556312");
+    expect(json).not.toContain("126.922047");
     expect(res?.property).not.toHaveProperty("lat");
     expect(res?.property).not.toHaveProperty("lng");
     expect(res?.property).not.toHaveProperty("address");

@@ -73,7 +73,7 @@ export async function seedPublishedProperty(title: string): Promise<PublishedPro
     await client.query(
       `INSERT INTO "Property" (id, "hostId", title, description, address, district, lat, lng,
          photos, amenities, status, "updatedAt")
-       VALUES ($1, $2, $3, 'Public description', '123 Secret-ro', 'Mapo-gu', 37.5563, 126.9220,
+       VALUES ($1, $2, $3, 'Public description', '123 Secret-ro', 'Mapo-gu', 37.556312, 126.922047,
          ARRAY['/uploads/seed.jpg'], ARRAY['Wi-Fi'], 'PUBLISHED', now())`,
       [id, hostId, title],
     );

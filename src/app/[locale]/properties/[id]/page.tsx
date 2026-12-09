@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
@@ -13,12 +13,15 @@ import { routing } from "@/i18n/routing";
 import { prisma } from "@/server/db";
 import { getPublicProperty } from "@/server/search/get-public-property";
 
+/** Shared by generateMetadata and the page so one request runs one query. */
+const loadProperty = cache((id: string) => getPublicProperty(prisma, id));
+
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/properties/[id]">): Promise<Metadata> {
   const { locale, id } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  const detail = await getPublicProperty(prisma, id);
+  const detail = await loadProperty(id);
   if (!detail) {
     const t = await getTranslations({ locale, namespace: "property.meta" });
     return { title: t("notFoundTitle") };
@@ -51,7 +54,7 @@ async function Content({ params, searchParams }: PageProps<"/[locale]/properties
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const sp = await searchParams;
-  const detail = await getPublicProperty(prisma, id);
+  const detail = await loadProperty(id);
   if (!detail) notFound();
   const { property: p, rooms } = detail;
 

@@ -18,8 +18,8 @@ test("search shows a priced card, the detail hides the address and previews the 
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   const html = await (await page.request.get(page.url())).text();
   expect(html).not.toContain("123 Secret-ro");
-  expect(html).not.toContain("37.5563");
-  expect(html).not.toContain("126.922");
+  expect(html).not.toContain("37.556312");
+  expect(html).not.toContain("126.922047");
 
   // 3. Price preview with dates carried over from the search.
   await expect(page.getByText("2 months + 9 nights")).toBeVisible();

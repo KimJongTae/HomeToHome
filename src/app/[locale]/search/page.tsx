@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { ResultList } from "@/components/search/result-list";
 import { ResultsLayout } from "@/components/search/results-layout";
 import { ResultsMap, type MapPoint } from "@/components/search/results-map";
@@ -39,6 +40,7 @@ async function Content({
   setRequestLocale(locale);
   const raw = await searchParams;
   const { query, issues } = parseSearchQuery(raw);
+  await connection();
   const { results, total, page, pageSize } = await searchRooms(prisma, query, new Date());
   const t = await getTranslations("search");
 
