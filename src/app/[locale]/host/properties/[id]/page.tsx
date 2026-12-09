@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { hasLocale } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { updatePropertyAction } from "@/app/[locale]/host/actions";
 import { PhotoUploader } from "@/components/host/photo-uploader";
@@ -45,6 +45,7 @@ async function PropertyContent({ params }: { params: PageProps<"/[locale]/host/p
   setRequestLocale(locale);
   const { hostProfileId } = await requireHostPage(locale);
   const t = await getTranslations({ locale, namespace: "host.property" });
+  const format = await getFormatter({ locale });
   const p = await loadProperty(hostProfileId, id);
 
   return (
@@ -98,7 +99,7 @@ async function PropertyContent({ params }: { params: PageProps<"/[locale]/host/p
                 {r.name}
               </Link>
               <span className="text-sm text-muted-foreground">
-                {r.monthlyRentKrw.toLocaleString(locale)} KRW
+                {format.number(r.monthlyRentKrw, { style: "currency", currency: "KRW", maximumFractionDigits: 0 })}
               </span>
             </li>
           ))}

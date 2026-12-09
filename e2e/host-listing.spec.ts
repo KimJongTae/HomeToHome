@@ -58,6 +58,9 @@ test("host registers, lists a property with a room, submits it and blocks dates"
 
   // 6. Submit for review.
   await page.getByRole("link", { name: "Back to property" }).click();
+  // Rent is formatted as localized currency, not a hardcoded " KRW" suffix.
+  await expect(page.getByText("₩600,000")).toBeVisible();
+  await expect(page.getByText("600,000 KRW")).toHaveCount(0);
   await page.getByRole("button", { name: "Submit for review" }).click();
   await expect(page.getByTestId("property-status")).toHaveText("In review");
 
