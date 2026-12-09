@@ -195,22 +195,23 @@ model RoomBlock {
 }
 
 model Booking {
-  id                   String        @id @default(cuid())
-  roomId               String
-  guestId              String
-  checkIn              DateTime      @db.Date
-  checkOut             DateTime      @db.Date
-  occupants            Int           @default(1)
-  status               BookingStatus @default(REQUESTED)
+  id                    String        @id @default(cuid())
+  roomId                String
+  guestId               String
+  checkIn               DateTime      @db.Date
+  checkOut              DateTime      @db.Date
+  occupants             Int           @default(1)
+  status                BookingStatus @default(REQUESTED)
   /// PriceBreakdown snapshot (months, remaining days, rent, deposit, total).
-  priceSnapshot        Json
-  commissionRate       Decimal       @db.Decimal(5, 4)
-  hostResponseDeadline DateTime?
-  paymentDeadline      DateTime?
-  termsAcceptedAt      DateTime?
-  statusChangedAt      DateTime      @default(now())
-  createdAt            DateTime      @default(now())
-  updatedAt            DateTime      @updatedAt
+  priceSnapshot         Json
+  commissionRate        Decimal       @db.Decimal(5, 4)
+  hostResponseDeadline  DateTime?
+  paymentDeadline       DateTime?
+  paymentReminderSentAt DateTime?
+  termsAcceptedAt       DateTime?
+  statusChangedAt       DateTime      @default(now())
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
 
   room      Room       @relation(fields: [roomId], references: [id])
   guest     User       @relation(fields: [guestId], references: [id])
