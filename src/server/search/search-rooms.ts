@@ -19,6 +19,7 @@ export type PublicRoomResult = {
   stayTotalKrw: number | null;
 };
 
+/** Precondition: `query` comes from `parseSearchQuery` (dates already validated). */
 export async function searchRooms(
   db: PrismaClient,
   query: SearchQuery,
@@ -73,7 +74,16 @@ export async function searchRooms(
       orderBy: [{ monthlyRentKrw: "asc" }, { id: "asc" }],
       skip: (page - 1) * SEARCH_PAGE_SIZE,
       take: SEARCH_PAGE_SIZE,
-      include: { property: true },
+      select: {
+        id: true, name: true, type: true, monthlyRentKrw: true, depositKrw: true,
+        maxOccupants: true, photos: true,
+        property: {
+          select: {
+            id: true, title: true, district: true, genderPolicy: true,
+            lat: true, lng: true, photos: true,
+          },
+        },
+      },
     }),
   ]);
 

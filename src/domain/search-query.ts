@@ -22,6 +22,10 @@ export type SearchQueryIssue =
   | 'STAY_TOO_LONG'
   | 'UNKNOWN_DISTRICT';
 
+/** Above the domain max (20,000,000) and safely inside int4. */
+const MAX_RENT_KRW = 100_000_000;
+const MAX_PAGE = 1000;
+
 type Params = Record<string, string | string[] | undefined>;
 
 function first(params: Params, key: string): string | undefined {
@@ -76,8 +80,12 @@ export function parseSearchQuery(params: Params): { query: SearchQuery; issues: 
     else issues.push('UNKNOWN_DISTRICT');
   }
 
-  const minRent = toInt(first(params, 'minRent'));
-  const maxRent = toInt(first(params, 'maxRent'));
+  const rent = (key: string) => {
+    const n = toInt(first(params, key));
+    return n !== undefined && n <= MAX_RENT_KRW ? n : undefined;
+  };
+  const minRent = rent('minRent');
+  const maxRent = rent('maxRent');
   if (minRent !== undefined && maxRent !== undefined && minRent > maxRent) {
     // contradictory range: drop both silently
   } else {
@@ -95,7 +103,7 @@ export function parseSearchQuery(params: Params): { query: SearchQuery; issues: 
   if (occupants !== undefined && occupants >= 1 && occupants <= 10) query.occupants = occupants;
 
   const page = toInt(first(params, 'page'));
-  if (page !== undefined && page >= 1) query.page = page;
+  if (page !== undefined && page >= 1) query.page = Math.min(page, MAX_PAGE);
 
   return { query, issues };
 }

@@ -73,6 +73,17 @@ describe('parseSearchQuery', () => {
     expect(inverted.query.maxRent).toBeUndefined();
     expect(inverted.issues).toEqual([]);
   });
+  it('drops out-of-range rents silently', () => {
+    const r = parseSearchQuery({ maxRent: '10000000000', minRent: '99999999999' });
+    expect(r.query.maxRent).toBeUndefined();
+    expect(r.query.minRent).toBeUndefined();
+    expect(r.issues).toEqual([]);
+    expect(parseSearchQuery({ maxRent: '100000000' }).query.maxRent).toBe(100000000);
+  });
+  it('caps page at 1000', () => {
+    expect(parseSearchQuery({ page: '5000' }).query.page).toBe(1000);
+    expect(parseSearchQuery({ page: '1000' }).query.page).toBe(1000);
+  });
   it('takes the first value of array params', () => {
     const r = parseSearchQuery({ district: ['Mapo-gu', 'Busan'], page: ['2', '3'] });
     expect(r.query.district).toBe('Mapo-gu');
