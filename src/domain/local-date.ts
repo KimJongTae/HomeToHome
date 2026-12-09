@@ -52,3 +52,17 @@ export function todayInSeoul(now: Date): LocalDate {
 export function seoulMidnightUtc(d: LocalDate): Date {
   return new Date(toUtcMs(d) - SEOUL_OFFSET_MS);
 }
+
+/**
+ * Conversions for Postgres `@db.Date` columns. Prisma's adapter-pg writes/reads the
+ * UTC calendar day of the JS Date, so these are the ONLY sanctioned way to read or
+ * write a @db.Date column. Never pass seoulMidnightUtc() into a date column
+ * (it is 15:00 UTC of the previous day and would shift the stored date).
+ */
+export function toDbDate(d: LocalDate): Date {
+  return new Date(toUtcMs(d));
+}
+
+export function fromDbDate(x: Date): LocalDate {
+  return x.toISOString().slice(0, 10);
+}

@@ -38,12 +38,12 @@ describe('quoteCancellation', () => {
     });
   });
 
-  it('on check-in day refunds only periods starting after cancel date, no deposit', () => {
+  it('on check-in day refunds periods starting after cancel date plus the deposit', () => {
     expect(quote('2027-03-15')).toEqual({
       rule: 'AFTER_MOVE_IN',
       refundRentKrw: 780_000,
-      refundDepositKrw: 0,
-      refundTotalKrw: 780_000,
+      refundDepositKrw: 1_000_000,
+      refundTotalKrw: 1_780_000,
       hostRentKrw: 600_000,
     });
   });

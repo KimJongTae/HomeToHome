@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createPrismaClient } from "@/server/db";
+import { fromDbDate, toDbDate } from "@/domain/local-date";
 import { bookingData as b, db, errorCode, seedRoom } from "./setup";
 
 describe("booking overlap exclusion constraint", () => {
@@ -82,5 +83,21 @@ describe("booking overlap exclusion constraint", () => {
     } finally {
       await Promise.all([c1.$disconnect(), c2.$disconnect()]);
     }
+  });
+});
+
+describe("@db.Date conversion helpers", () => {
+  it("round-trips a LocalDate through a Booking date column", async () => {
+    const { roomId, guestId } = await seedRoom();
+    const created = await db.booking.create({
+      data: {
+        ...b(roomId, guestId, "2027-03-15", "2027-04-15"),
+        checkIn: toDbDate("2027-03-15"),
+        checkOut: toDbDate("2027-04-15"),
+      },
+    });
+    const row = await db.booking.findUniqueOrThrow({ where: { id: created.id } });
+    expect(fromDbDate(row.checkIn)).toBe("2027-03-15");
+    expect(fromDbDate(row.checkOut)).toBe("2027-04-15");
   });
 });

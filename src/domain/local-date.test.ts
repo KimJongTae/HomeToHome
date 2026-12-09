@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import {
   addDays,
   addMonthsClamped,
+  fromDbDate,
+  toDbDate,
   compareLocalDate,
   diffDays,
   parseLocalDate,
@@ -36,5 +38,11 @@ describe('local-date', () => {
     expect(() => parseLocalDate('2027-02-30')).toThrow();
     expect(() => parseLocalDate('2027-2-3')).toThrow();
     expect(() => parseLocalDate('garbage')).toThrow();
+  });
+  test('toDbDate / fromDbDate round-trip at UTC midnight', () => {
+    for (const d of ['2027-03-15', '2028-02-29', '2027-12-31']) {
+      expect(fromDbDate(toDbDate(d))).toBe(d);
+    }
+    expect(toDbDate('2027-03-15').toISOString()).toBe('2027-03-15T00:00:00.000Z');
   });
 });

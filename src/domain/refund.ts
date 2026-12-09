@@ -47,5 +47,8 @@ export function quoteCancellation(input: {
   const refundRent = breakdown.periods
     .filter((p) => compareLocalDate(p.start, cancelDate) > 0)
     .reduce((sum, p) => sum + p.rentKrw, 0);
-  return build('AFTER_MOVE_IN', refundRent, 0, breakdown.rentKrw);
+  // On check-in day the first payout (which includes the deposit) is not released
+  // until check-in + 24h, so the platform still holds the deposit and refunds it.
+  const refundDeposit = daysBefore === 0 ? breakdown.depositKrw : 0;
+  return build('AFTER_MOVE_IN', refundRent, refundDeposit, breakdown.rentKrw);
 }

@@ -25,6 +25,15 @@ describe('calculateStay', () => {
     expect(calculateStay({ checkIn: '2027-01-31', checkOut: '2027-02-28', monthlyRentKrw: 500_000, depositKrw: 0 }))
       .toMatchObject({ months: 1, extraNights: 0, rentKrw: 500_000 });
   });
+  test('multi-month month-end: 1/31 → 4/10', () => {
+    const r = calculateStay({ checkIn: '2027-01-31', checkOut: '2027-04-10', monthlyRentKrw: 600_000, depositKrw: 0 });
+    expect(r).toMatchObject({ months: 2, extraNights: 10 });
+    expect(r.periods.map(p => [p.start, p.end, p.kind, p.rentKrw])).toEqual([
+      ['2027-01-31', '2027-02-28', 'MONTH', 600_000],
+      ['2027-02-28', '2027-03-31', 'MONTH', 600_000],
+      ['2027-03-31', '2027-04-10', 'NIGHTS', 200_000],
+    ]);
+  });
   test('nightly amount floors once over the total', () => {
     expect(calculateStay({ checkIn: '2027-03-01', checkOut: '2027-04-08', monthlyRentKrw: 550_000, depositKrw: 0 }).rentKrw)
       .toBe(550_000 + 128_333);
