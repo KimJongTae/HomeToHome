@@ -5,6 +5,7 @@ import {
   type RoomBlockInput,
   type RoomInput,
 } from "@/domain/listing-rules";
+import { BLOCKING_STATUSES } from "@/domain/booking-state";
 import { toDbDate } from "@/domain/local-date";
 import { ListingError } from "./errors";
 
@@ -109,10 +110,9 @@ export async function addRoomBlock(
         roomId,
         checkIn: { lt: end },
         checkOut: { gt: start },
-        OR: [
-          { status: "CONFIRMED" },
-          { status: "AWAITING_PAYMENT", paymentDeadline: { gt: now } },
-        ],
+        status: { in: [...BLOCKING_STATUSES] },
+        // A live AWAITING_PAYMENT hold blocks; a null deadline never expires (domain passed()).
+        OR: [{ paymentDeadline: null }, { paymentDeadline: { gt: now } }],
       },
     });
     const blockConflict = await tx.roomBlock.count({

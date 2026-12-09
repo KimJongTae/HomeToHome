@@ -107,6 +107,18 @@ describe("room-service", () => {
     it("ignores REQUESTED and cancelled bookings", async () => {
       const { h, roomId } = await withBooking("REQUESTED");
       await addRoomBlock(db, h, roomId, { startDate: "2027-04-10", endDate: "2027-04-20" }, now);
+      const s = await setup();
+      await db.booking.create({
+        data: bookingData(s.roomId, s.guestId, "2027-03-15", "2027-04-15", "CANCELLED"),
+      });
+      await addRoomBlock(db, s.h, s.roomId, { startDate: "2027-04-10", endDate: "2027-04-20" }, now);
+    });
+
+    it("treats AWAITING_PAYMENT with a null deadline as blocking", async () => {
+      const { h, roomId } = await withBooking("AWAITING_PAYMENT");
+      expect(
+        await code(addRoomBlock(db, h, roomId, { startDate: "2027-04-10", endDate: "2027-04-20" }, now)),
+      ).toBe("BLOCK_CONFLICTS_BOOKING");
     });
 
     it("rejects overlap with an existing block using BLOCK_CONFLICTS_BOOKING, allows touching", async () => {

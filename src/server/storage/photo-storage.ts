@@ -35,6 +35,9 @@ export async function getPhotoStorage(): Promise<PhotoStorage> {
     const { BlobPhotoStorage } = await import("./blob-photo-storage");
     return new BlobPhotoStorage();
   }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("BLOB_READ_WRITE_TOKEN must be set in production; local photo storage is dev-only");
+  }
   const { LocalPhotoStorage } = await import("./local-photo-storage");
   return new LocalPhotoStorage();
 }

@@ -12,10 +12,10 @@ export async function POST(request: Request) {
   if (!user.isHost) return json({ error: "FORBIDDEN" }, 403);
 
   // Reject oversized bodies before parsing (5MB photo plus multipart overhead).
-  const declared = Number(request.headers.get("content-length"));
-  if (Number.isFinite(declared) && declared > MAX_REQUEST_BYTES) {
-    return json({ error: "TOO_LARGE" }, 400);
-  }
+  const lengthHeader = request.headers.get("content-length");
+  const declared = lengthHeader === null ? NaN : Number(lengthHeader);
+  if (!Number.isFinite(declared) || declared <= 0) return json({ error: "BAD_REQUEST" }, 400);
+  if (declared > MAX_REQUEST_BYTES) return json({ error: "TOO_LARGE" }, 400);
 
   let form: FormData;
   try {
@@ -36,10 +36,13 @@ export async function POST(request: Request) {
 
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (sniffImageType(bytes) !== file.type) return json({ error: "BAD_TYPE" }, 400);
-  const { url } = await (await getPhotoStorage()).put({
-    bytes,
-    contentType: file.type,
-    ownerUserId: user.id,
-  });
-  return json({ url }, 200);
+  try {
+    const storage = await getPhotoStorage();
+    const { url } = await storage.put({ bytes, contentType: file.type, ownerUserId: user.id });
+    return json({ url }, 200);
+  } catch (e) {
+    // Log only the error message, never the file bytes.
+    console.error("Photo upload failed:", e instanceof Error ? e.message : "unknown error");
+    return json({ error: "UPLOAD_FAILED" }, 500);
+  }
 }

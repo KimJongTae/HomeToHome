@@ -6,6 +6,7 @@ import {
 } from "@/server/listings/property-service";
 import { createRoom, setRoomActive } from "@/server/listings/room-service";
 import { ListingError } from "@/server/listings/errors";
+import { toDbDate } from "@/domain/local-date";
 import { PropertyRuleError } from "@/domain/listing-rules";
 
 const propInput = {
@@ -123,7 +124,7 @@ describe("property-service", () => {
     const id = await readyProperty(h);
     const room = await db.room.findFirstOrThrow({ where: { propertyId: id } });
     await db.roomBlock.create({
-      data: { roomId: room.id, startDate: new Date("2027-05-01"), endDate: new Date("2027-05-10") },
+      data: { roomId: room.id, startDate: toDbDate("2027-05-01"), endDate: toDbDate("2027-05-10") },
     });
     const detail = await getHostProperty(db, h, id);
     expect(detail.rooms[0]!.availableFrom).toBe("2027-03-01");
