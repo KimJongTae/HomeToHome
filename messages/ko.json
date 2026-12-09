@@ -21,7 +21,8 @@
     "account": "내 계정",
     "hostDashboard": "호스트 관리",
     "adminReviews": "검수",
-    "myBookings": "내 예약"
+    "myBookings": "내 예약",
+    "requests": "신청함"
   },
   "forbidden": {
     "title": "접근 권한이 없습니다",
@@ -96,7 +97,9 @@
       "empty": "아직 등록한 숙소가 없습니다.",
       "roomCount": "{count, plural, other {방 #개}}",
       "reviewNote": "심사 메모: {note}",
-      "editAccount": "정산 계좌 수정"
+      "editAccount": "정산 계좌 수정",
+      "requestsLink": "신청함",
+      "tenantsLink": "입주자"
     },
     "property": {
       "newTitle": "새 숙소",
@@ -191,6 +194,40 @@
       "INVALID": "입력한 내용을 확인한 뒤 다시 시도해 주세요.",
       "NOT_HOST": "먼저 호스트로 등록해 주세요.",
       "UNKNOWN": "문제가 발생했습니다. 다시 시도해 주세요."
+    },
+    "requests": {
+      "title": "예약 신청",
+      "empty": "대기 중인 신청이 없습니다",
+      "guest": "게스트",
+      "dates": "{checkIn} – {checkOut}",
+      "occupants": "{count, plural, other {#명}}",
+      "total": "합계 {price}",
+      "approve": "승인",
+      "approving": "승인 중…",
+      "decline": "거절",
+      "declining": "거절 중…",
+      "errors": {
+        "FORBIDDEN": "이 신청을 변경할 수 없습니다.",
+        "NOT_FOUND": "신청을 찾을 수 없습니다.",
+        "DEADLINE_PASSED": "응답 기한이 지났습니다.",
+        "INVALID_TRANSITION": "이 신청은 더 이상 변경할 수 없습니다.",
+        "BOOKING_CONFLICT": "해당 기간이 다른 확정 예약과 겹칩니다.",
+        "ROOM_UNAVAILABLE": "이 방은 해당 기간에 더 이상 이용할 수 없습니다.",
+        "NOT_BOOKABLE": "지금은 이 방을 예약할 수 없습니다.",
+        "INVALID_INPUT": "요청에 문제가 있습니다. 다시 시도해 주세요.",
+        "NOT_HOST": "호스트만 신청에 응답할 수 있습니다.",
+        "UNKNOWN": "문제가 생겼습니다. 다시 시도해 주세요."
+      }
+    },
+    "tenants": {
+      "title": "입주자",
+      "empty": "아직 입주자가 없습니다.",
+      "current": "거주 중",
+      "upcoming": "입주 예정",
+      "past": "지난 입주자",
+      "none": "없음",
+      "dates": "{checkIn} – {checkOut}",
+      "guest": "게스트"
     }
   },
   "admin": {

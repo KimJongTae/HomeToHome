@@ -21,7 +21,8 @@
     "account": "Account",
     "hostDashboard": "Host dashboard",
     "adminReviews": "Reviews",
-    "myBookings": "My bookings"
+    "myBookings": "My bookings",
+    "requests": "Requests"
   },
   "forbidden": {
     "title": "Access denied",
@@ -96,7 +97,9 @@
       "empty": "You have no properties yet.",
       "roomCount": "{count, plural, one {# room} other {# rooms}}",
       "reviewNote": "Review note: {note}",
-      "editAccount": "Edit payout account"
+      "editAccount": "Edit payout account",
+      "requestsLink": "Requests",
+      "tenantsLink": "Tenants"
     },
     "property": {
       "newTitle": "New property",
@@ -191,6 +194,40 @@
       "INVALID": "Please check your input and try again.",
       "NOT_HOST": "Please register as a host first.",
       "UNKNOWN": "Something went wrong. Please try again."
+    },
+    "requests": {
+      "title": "Booking requests",
+      "empty": "No pending requests",
+      "guest": "Guest",
+      "dates": "{checkIn} – {checkOut}",
+      "occupants": "{count, plural, one {# occupant} other {# occupants}}",
+      "total": "Total {price}",
+      "approve": "Approve",
+      "approving": "Approving…",
+      "decline": "Decline",
+      "declining": "Declining…",
+      "errors": {
+        "FORBIDDEN": "You can't change this request.",
+        "NOT_FOUND": "This request could not be found.",
+        "DEADLINE_PASSED": "The response deadline has passed.",
+        "INVALID_TRANSITION": "This request can no longer be changed.",
+        "BOOKING_CONFLICT": "These dates now overlap with another confirmed booking.",
+        "ROOM_UNAVAILABLE": "This room is no longer available for these dates.",
+        "NOT_BOOKABLE": "This room is not open for booking right now.",
+        "INVALID_INPUT": "Something was wrong with the request. Please try again.",
+        "NOT_HOST": "Only hosts can respond to requests.",
+        "UNKNOWN": "Something went wrong. Please try again."
+      }
+    },
+    "tenants": {
+      "title": "Tenants",
+      "empty": "No tenants yet.",
+      "current": "Current",
+      "upcoming": "Upcoming",
+      "past": "Past",
+      "none": "None",
+      "dates": "{checkIn} – {checkOut}",
+      "guest": "Guest"
     }
   },
   "admin": {
