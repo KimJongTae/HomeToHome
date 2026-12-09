@@ -128,7 +128,7 @@ export async function capturePaymentOrder(
 ): Promise<{ outcome: CaptureOutcome }> {
   const payment = await db.payment.findUnique({
     where: { providerOrderId: orderId },
-    include: { booking: { select: { guestId: true } }, refunds: { select: { id: true } } },
+    include: { booking: { select: { guestId: true } }, refunds: { where: { reason: "LATE_PAYMENT" }, select: { id: true } } },
   });
   if (!payment) throw new BookingError("NOT_FOUND");
   if (payment.booking.guestId !== guestUserId) throw new BookingError("FORBIDDEN");
@@ -166,7 +166,16 @@ export async function capturePaymentOrder(
 
 type TxOutcome =
   | { kind: "done"; result: SettleResult; bookingId: string; notifyConfirmed: boolean }
-  | { kind: "refund"; bookingId: string; paymentId: string; refundId: string; captureId: string; usdValue: string };
+  | {
+      kind: "refund";
+      bookingId: string;
+      paymentId: string;
+      refundId: string;
+      captureId: string;
+      usdValue: string;
+      /** True only when this tx moved the booking AWAITING_PAYMENT -> EXPIRED_UNPAID. */
+      expired: boolean;
+    };
 
 /** The CONFIRMED write hit booking_no_overlap (23P01); the tx is aborted and redone as a refund. */
 class ConfirmConflict extends Error {}
@@ -206,6 +215,7 @@ function settleTx(db: PrismaClient, input: SettleInput, now: Date, forceRefund: 
         refundId: pending.id,
         captureId: payment.providerCaptureId ?? input.captureId,
         usdValue: payment.amountUsd!.toFixed(2),
+        expired: false,
       };
     }
 
@@ -277,11 +287,13 @@ function settleTx(db: PrismaClient, input: SettleInput, now: Date, forceRefund: 
     // Not confirmable (late, withdrawn, already confirmed by another payment, or 23P01): keep the
     // money recorded as captured, then refund it after commit.
     await markCaptured();
+    let expired = false;
     if (booking.status === "AWAITING_PAYMENT" && effectiveStatus(clockOf(booking), now) === "EXPIRED_UNPAID") {
-      await tx.booking.updateMany({
+      const r = await tx.booking.updateMany({
         where: { id: booking.id, status: "AWAITING_PAYMENT" },
         data: { status: "EXPIRED_UNPAID", statusChangedAt: now },
       });
+      expired = r.count === 1;
     }
     const usdValue = payment.amountUsd!.toFixed(2);
     const refund = await tx.refund.create({
@@ -301,6 +313,7 @@ function settleTx(db: PrismaClient, input: SettleInput, now: Date, forceRefund: 
       refundId: refund.id,
       captureId: input.captureId,
       usdValue,
+      expired,
     };
   });
 }
@@ -324,6 +337,10 @@ export async function settleCapture(
     return out.result;
   }
 
+  // The expiry is committed: tell guest and host now, even if the refund below fails (a retry
+  // reaches the refund path with expired=false and would never send it).
+  if (out.expired) await deps.notifier.notify("BOOKING_EXPIRED", out.bookingId);
+
   // After commit: refund. refundKey makes the provider dedupe retries.
   let res: { refundId: string; status: string };
   try {
@@ -337,10 +354,25 @@ export async function settleCapture(
     console.error(`[payments] auto refund failed payment=${out.paymentId} refund=${out.refundId}`);
     throw e;
   }
+  // PayPal refund statuses: COMPLETED, or PENDING = accepted by PayPal and still in progress
+  // (e.g. funds being returned). Both count as refunded for us: the Refund row keeps the provider
+  // status (PENDING stays visible to ops), Payment becomes REFUNDED and the guest is told.
+  // Anything else (FAILED, CANCELLED, ...) is treated like a failed call: Refund FAILED, rethrow.
+  const providerStatus = res.status || "COMPLETED";
+  if (providerStatus !== "COMPLETED" && providerStatus !== "PENDING") {
+    await db.refund.update({
+      where: { id: out.refundId },
+      data: { status: "FAILED", providerRefundId: res.refundId },
+    });
+    console.error(
+      `[payments] auto refund not accepted payment=${out.paymentId} refund=${out.refundId} status=${providerStatus}`,
+    );
+    throw new Error(`auto refund for payment ${out.paymentId} returned status ${providerStatus}`);
+  }
   const moved = await db.$transaction(async (tx) => {
     await tx.refund.update({
       where: { id: out.refundId },
-      data: { status: res.status || "COMPLETED", providerRefundId: res.refundId },
+      data: { status: providerStatus, providerRefundId: res.refundId },
     });
     const r = await tx.payment.updateMany({
       where: { id: out.paymentId, status: "CAPTURED" },

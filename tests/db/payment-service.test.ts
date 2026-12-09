@@ -218,7 +218,10 @@ describe("late payment auto refund (Review Focus 2)", () => {
       { captureId: p.providerCaptureId, usdValue: "1700.00", refundKey: `auto-${p.id}` },
     ]);
     expect(await db.payout.count()).toBe(0);
-    expect(notifier.calls).toEqual([{ kind: "LATE_PAYMENT_REFUNDED", bookingId: s.bookingId }]);
+    expect(notifier.calls).toEqual([
+      { kind: "BOOKING_EXPIRED", bookingId: s.bookingId },
+      { kind: "LATE_PAYMENT_REFUNDED", bookingId: s.bookingId },
+    ]);
 
     // Idempotent: replaying the capture refunds nothing more.
     const again = await capturePaymentOrder(db, s.guestId, orderId, AFTER_DEADLINE, deps);
@@ -261,7 +264,8 @@ describe("late payment auto refund (Review Focus 2)", () => {
     expect(p.status).toBe("CAPTURED");
     expect(p.refunds.map((r) => r.status)).toEqual(["FAILED"]);
     expect(await bookingStatus(s.bookingId)).toBe("EXPIRED_UNPAID");
-    expect(notifier.calls).toEqual([]);
+    // The committed expiry is announced even though the refund failed.
+    expect(notifier.calls).toEqual([{ kind: "BOOKING_EXPIRED", bookingId: s.bookingId }]);
 
     fail = false;
     expect(await settleCapture(db, input, AFTER_DEADLINE, deps)).toBe("REFUNDED");
@@ -269,7 +273,58 @@ describe("late payment auto refund (Review Focus 2)", () => {
     expect(p.status).toBe("REFUNDED");
     expect(p.refunds.map((r) => r.status)).toEqual(["COMPLETED"]);
     expect(base.refunds).toEqual([{ captureId: cap.captureId, usdValue: "1700.00", refundKey: `auto-${p.id}` }]);
-    expect(notifier.calls).toEqual([{ kind: "LATE_PAYMENT_REFUNDED", bookingId: s.bookingId }]);
+    expect(notifier.calls).toEqual([
+      { kind: "BOOKING_EXPIRED", bookingId: s.bookingId },
+      { kind: "LATE_PAYMENT_REFUNDED", bookingId: s.bookingId },
+    ]);
+  });
+
+  it("provider refund PENDING: Refund PENDING with id, Payment REFUNDED, guest notified", async () => {
+    const s = await seedApproved();
+    const base = createFakeProvider();
+    const provider: PaymentProvider = {
+      ...base,
+      refundCapture: async (input) => ({ ...(await base.refundCapture(input)), status: "PENDING" }),
+    };
+    const { deps, notifier } = mkDeps({}, provider);
+    const { orderId } = await createPaymentOrder(db, s.guestId, s.bookingId, NOW, deps);
+    expect((await capturePaymentOrder(db, s.guestId, orderId, AFTER_DEADLINE, deps)).outcome).toBe("REFUNDED");
+    const p = await db.payment.findUniqueOrThrow({ where: { providerOrderId: orderId }, include: { refunds: true } });
+    expect(p.status).toBe("REFUNDED");
+    expect(p.refunds).toHaveLength(1);
+    expect(p.refunds[0]!.status).toBe("PENDING");
+    expect(p.refunds[0]!.providerRefundId).toMatch(/^FAKE-R-/);
+    expect(notifier.calls.map((c) => c.kind)).toEqual(["BOOKING_EXPIRED", "LATE_PAYMENT_REFUNDED"]);
+  });
+
+  it("provider refund status other than COMPLETED/PENDING: Refund FAILED, payment CAPTURED, error", async () => {
+    const s = await seedApproved();
+    const base = createFakeProvider();
+    const provider: PaymentProvider = {
+      ...base,
+      refundCapture: async (input) => ({ ...(await base.refundCapture(input)), status: "CANCELLED" }),
+    };
+    const { deps, notifier } = mkDeps({}, provider);
+    const { orderId } = await createPaymentOrder(db, s.guestId, s.bookingId, NOW, deps);
+    await expect(capturePaymentOrder(db, s.guestId, orderId, AFTER_DEADLINE, deps)).rejects.toThrow(/CANCELLED/);
+    const p = await db.payment.findUniqueOrThrow({ where: { providerOrderId: orderId }, include: { refunds: true } });
+    expect(p.status).toBe("CAPTURED");
+    expect(p.refunds.map((r) => r.status)).toEqual(["FAILED"]);
+    expect(notifier.calls.map((c) => c.kind)).toEqual(["BOOKING_EXPIRED"]);
+  });
+
+  it("only LATE_PAYMENT refunds count: a confirmed payment with another refund is ALREADY_CONFIRMED", async () => {
+    const s = await seedApproved();
+    const { deps } = mkDeps();
+    const { orderId } = await createPaymentOrder(db, s.guestId, s.bookingId, NOW, deps);
+    await capturePaymentOrder(db, s.guestId, orderId, NOW, deps);
+    const p = await db.payment.findUniqueOrThrow({ where: { providerOrderId: orderId } });
+    await db.refund.create({
+      data: { paymentId: p.id, amountKrw: 100000, reason: "HOST_CANCEL", method: "MANUAL", status: "COMPLETED" },
+    });
+    expect((await capturePaymentOrder(db, s.guestId, orderId, NOW, deps)).outcome).toBe("ALREADY_CONFIRMED");
+    const cap = { orderId, captureId: p.providerCaptureId!, currency: "USD", value: "1700.00", raw: {} };
+    expect(await settleCapture(db, cap, NOW, deps)).toBe("ALREADY_CONFIRMED");
   });
 
   it("23P01 on the CONFIRMED write: refunds, booking status left as-is before the deadline", async () => {
