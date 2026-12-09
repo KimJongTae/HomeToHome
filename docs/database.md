@@ -2,6 +2,10 @@
 
 PostgreSQL 16 + Prisma 7. 스키마 원본은 `prisma/schema.prisma`이고, 스키마를 바꾸는 Plan은 이 문서도 함께 갱신한다.
 
+## 클라이언트 생성
+
+Prisma 7은 설치 때 클라이언트를 만들지 않는다. 생성물(`src/generated/prisma`)은 git에 없으므로 `npm install`의 `postinstall`이 `prisma generate`를 실행한다. 스키마를 바꾼 뒤에는 `npx prisma generate`를 다시 실행한다. DB 테스트(`npm run test:db`)는 `docker compose up -d` 후 실행하며, 시작할 때 `prisma migrate deploy`로 마이그레이션을 적용한다.
+
 ## ERD
 
 ```mermaid

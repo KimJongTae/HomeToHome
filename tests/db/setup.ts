@@ -58,8 +58,9 @@ export function bookingData(
 }
 
 /**
- * Postgres SQLSTATE behind a Prisma error (adapter-pg wraps driver errors as
- * P2039 with meta.driverAdapterError.cause.originalCode), else the Prisma code (e.g. P2002).
+ * Postgres SQLSTATE behind a Prisma error: adapter-pg errors carry it at
+ * meta.driverAdapterError.cause.originalCode (23P01 exclusion, 23514 check, and
+ * 23505 for unique violations, whose Prisma code is P2002). Falls back to the Prisma code.
  */
 export function errorCode(e: unknown): string | undefined {
   const err = e as {
