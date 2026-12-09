@@ -42,7 +42,7 @@ export function BlockList({ roomId, blocks }: { roomId: string; blocks: BlockIte
         {blocks.map((b) => (
           <li key={b.id} className="flex items-center justify-between gap-2 text-sm">
             <span>
-              {b.startDate} – {b.endDate}
+              {b.startDate} – {b.endDate} {t("endExclusive")}
               {b.reason ? ` (${b.reason})` : ""}
             </span>
             <RemoveBlock blockId={b.id} />

@@ -176,7 +176,8 @@
       "hint": "The end date itself stays available.",
       "reason": "Reason (optional)",
       "add": "Add block",
-      "remove": "Remove"
+      "remove": "Remove",
+      "endExclusive": "(end date excluded)"
     },
     "errors": {
       "NOT_FOUND": "We couldn't find that item.",

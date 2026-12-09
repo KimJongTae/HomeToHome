@@ -1,3 +1,4 @@
+import "server-only";
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { RoomType } from "@/domain/listing-rules";
 import { fromDbDate, type LocalDate } from "@/domain/local-date";

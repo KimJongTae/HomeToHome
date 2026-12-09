@@ -1,3 +1,4 @@
+import "server-only";
 import { z } from "zod";
 import type { PrismaClient, Prisma } from "@/generated/prisma/client";
 import { assertPropertyReady, nextPropertyStatus } from "@/domain/listing-rules";

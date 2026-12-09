@@ -1,3 +1,4 @@
+import "server-only";
 import { createHmac } from "node:crypto";
 import type { ApproxUniforms } from "@/domain/approximate-location";
 

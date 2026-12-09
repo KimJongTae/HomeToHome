@@ -1,3 +1,4 @@
+import "server-only";
 import type { PrismaClient, Prisma } from "@/generated/prisma/client";
 import {
   nextPropertyStatus,
