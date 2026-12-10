@@ -28,9 +28,12 @@ test("search shows a priced card, the detail hides the address and previews the 
 
   // Changing the dates by hand also works.
   await page.goto(`/en/properties/${seeded.id}`);
-  await page.getByLabel("Check-in").fill("2027-03-15");
-  await page.getByLabel("Check-out").fill("2027-05-24");
-  await expect(page.getByText("2 months + 9 nights")).toBeVisible();
+  // Retry until the client preview reacts: input typed before hydration is silently reset.
+  await expect(async () => {
+    await page.getByLabel("Check-in").fill("2027-03-15");
+    await page.getByLabel("Check-out").fill("2027-05-24");
+    await expect(page.getByText("2 months + 9 nights")).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await page.getByLabel("Check-out").fill("2027-03-20");
   await expect(page.getByText("Minimum stay is 1 month")).toBeVisible();
 });
