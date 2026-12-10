@@ -195,21 +195,23 @@ model RoomBlock {
 }
 
 model Booking {
-  id                   String        @id @default(cuid())
-  roomId               String
-  guestId              String
-  checkIn              DateTime      @db.Date
-  checkOut             DateTime      @db.Date
-  occupants            Int           @default(1)
-  status               BookingStatus @default(REQUESTED)
+  id                    String        @id @default(cuid())
+  roomId                String
+  guestId               String
+  checkIn               DateTime      @db.Date
+  checkOut              DateTime      @db.Date
+  occupants             Int           @default(1)
+  status                BookingStatus @default(REQUESTED)
   /// PriceBreakdown snapshot (months, remaining days, rent, deposit, total).
-  priceSnapshot        Json
-  commissionRate       Decimal       @db.Decimal(5, 4)
-  hostResponseDeadline DateTime?
-  paymentDeadline      DateTime?
-  statusChangedAt      DateTime      @default(now())
-  createdAt            DateTime      @default(now())
-  updatedAt            DateTime      @updatedAt
+  priceSnapshot         Json
+  commissionRate        Decimal       @db.Decimal(5, 4)
+  hostResponseDeadline  DateTime?
+  paymentDeadline       DateTime?
+  paymentReminderSentAt DateTime?
+  termsAcceptedAt       DateTime?
+  statusChangedAt       DateTime      @default(now())
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
 
   room      Room       @relation(fields: [roomId], references: [id])
   guest     User       @relation(fields: [guestId], references: [id])
@@ -219,13 +221,15 @@ model Booking {
 
   @@index([roomId, status])
   @@index([guestId])
+  @@index([status, hostResponseDeadline])
+  @@index([status, paymentDeadline])
 }
 
 model Payment {
   id                String   @id @default(cuid())
   bookingId         String
   provider          String
-  providerOrderId   String?
+  providerOrderId   String?  @unique
   providerCaptureId String?  @unique
   amountKrw         Int
   amountUsd         Decimal? @db.Decimal(12, 2)
@@ -315,4 +319,6 @@ model EmailLog {
 
   user    User?    @relation(fields: [userId], references: [id])
   booking Booking? @relation(fields: [bookingId], references: [id])
+
+  @@index([bookingId, kind])
 }

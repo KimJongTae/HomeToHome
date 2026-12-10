@@ -1,3 +1,4 @@
+import "server-only";
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { calculateStay } from "@/domain/pricing";
 import { toDbDate } from "@/domain/local-date";

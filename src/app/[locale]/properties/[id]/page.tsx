@@ -123,8 +123,10 @@ async function Content({ params, searchParams }: PageProps<"/[locale]/properties
 
       {rooms.length > 0 && (
         <PricePreview
+          propertyId={p.id}
           rooms={rooms.map((r) => ({
             id: r.id, name: r.name, monthlyRentKrw: r.monthlyRentKrw, depositKrw: r.depositKrw,
+            maxOccupants: r.maxOccupants,
           }))}
           initialCheckIn={validDate(sp.checkIn)}
           initialCheckOut={validDate(sp.checkOut)}

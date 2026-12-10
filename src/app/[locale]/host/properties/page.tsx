@@ -27,9 +27,17 @@ export default async function HostPropertiesPage({ params }: PageProps<"/[locale
       <Suspense>
         <PropertyList locale={locale} />
       </Suspense>
-      <Link href="/host/register" className="text-sm underline">
-        {t("editAccount")}
-      </Link>
+      <div className="flex gap-4 text-sm">
+        <Link href="/host/requests" className="underline">
+          {t("requestsLink")}
+        </Link>
+        <Link href="/host/tenants" className="underline">
+          {t("tenantsLink")}
+        </Link>
+        <Link href="/host/register" className="underline">
+          {t("editAccount")}
+        </Link>
+      </div>
     </main>
   );
 }

@@ -52,3 +52,6 @@ public/uploads/
 /test-results/
 /playwright-report/
 /playwright/.cache/
+
+# git worktrees
+.claude/worktrees/

@@ -1,3 +1,4 @@
+import "server-only";
 import type { LatLng } from "@/domain/approximate-location";
 
 export interface Geocoder {

@@ -49,7 +49,7 @@ export async function seedPendingProperty(title: string): Promise<PendingPropert
   return { id, hostEmail, title };
 }
 
-export type PublishedProperty = { id: string; title: string };
+export type PublishedProperty = { id: string; title: string; hostEmail: string };
 
 /** Inserts a PUBLISHED Mapo property (address '123 Secret-ro') with one ACTIVE room and a photo. */
 export async function seedPublishedProperty(title: string): Promise<PublishedProperty> {
@@ -57,6 +57,7 @@ export async function seedPublishedProperty(title: string): Promise<PublishedPro
   if (!url) throw new Error("TEST_DATABASE_URL is not set");
   const client = new pg.Client({ connectionString: url });
   await client.connect();
+  const hostEmail = `pub-host-${randomUUID()}@example.com`;
   const userId = randomUUID();
   const hostId = randomUUID();
   const id = randomUUID();
@@ -64,7 +65,7 @@ export async function seedPublishedProperty(title: string): Promise<PublishedPro
     await client.query("BEGIN");
     await client.query(
       `INSERT INTO "User" (id, email, "isHost", "updatedAt") VALUES ($1, $2, true, now())`,
-      [userId, `pub-host-${randomUUID()}@example.com`],
+      [userId, hostEmail],
     );
     await client.query(
       `INSERT INTO "HostProfile" (id, "userId", "updatedAt") VALUES ($1, $2, now())`,
@@ -90,5 +91,5 @@ export async function seedPublishedProperty(title: string): Promise<PublishedPro
   } finally {
     await client.end();
   }
-  return { id, title };
+  return { id, title, hostEmail };
 }

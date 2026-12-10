@@ -1,3 +1,4 @@
+import "server-only";
 import type { Property } from "@/generated/prisma/client";
 import { approximateLocation, type LatLng } from "@/domain/approximate-location";
 import { approxOffset } from "@/server/geo/approx-offset";

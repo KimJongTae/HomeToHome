@@ -39,6 +39,12 @@ export default defineConfig({
       GOOGLE_CLIENT_ID: "",
       GOOGLE_CLIENT_SECRET: "",
       ADMIN_EMAILS: "admin-e2e@example.com",
+      // No PayPal keys: the fake provider and its "Pay (test mode)" button are used.
+      PAYPAL_CLIENT_ID: "",
+      PAYPAL_CLIENT_SECRET: "",
+      PAYPAL_WEBHOOK_ID: "",
+      // Fixed rate so the estimate is deterministic (₩2,380,000 ≈ US$1,700.00).
+      FX_KRW_PER_USD: "1400",
     },
   },
 });

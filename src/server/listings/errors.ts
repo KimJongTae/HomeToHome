@@ -1,3 +1,4 @@
+import "server-only";
 export type ListingErrorCode =
   | "NOT_FOUND"
   | "FORBIDDEN"
