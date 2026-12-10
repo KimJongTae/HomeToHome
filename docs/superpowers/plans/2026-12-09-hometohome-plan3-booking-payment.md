@@ -681,3 +681,28 @@ src/components/booking/…
   - Vercel Pro(10분 크론)
   - `CRON_SECRET`, PayPal live 키, 웹훅 등록
   - 샌드박스 E2E 자동화
+
+### 실행 후 기록: 다음 Plan으로 넘기는 사항
+
+**실행 중 내린 결정 (계획서와 다르게 한 것)**
+- 결제 기한 임박 알림의 중복 방지는 `EmailLog` 조회 대신 `Booking.paymentReminderSentAt` 칸을 원자적으로 선점해 처리한다.
+- `BookingError`에 `INVALID_OCCUPANTS`를 추가했다(인원이 1 이상의 정수가 아님).
+- 늦게 들어온 결제
+  - 방이 이미 다른 예약에 잡혔으면 환불하고 `LATE_PAYMENT_REFUNDED`를 보낸다. 예약 상태는 기한이 지났을 때만 `EXPIRED_UNPAID`로 바꾸고, 그때는 `BOOKING_EXPIRED`도 보낸다(게스트는 메일 2통).
+  - 환불 호출이 실패하면 Refund를 `FAILED`로 기록하고 예외를 다시 던진다(웹훅 500 → PayPal 재전송, 멱등).
+  - PayPal 환불 응답이 `PENDING`이면 접수된 것으로 보고 Payment를 `REFUNDED`로 기록한다.
+- 브라우저 결제 확정(`capturePaymentOrder`)은 먼저 지연 만료를 확인하고, 기한이 지났으면 결제하지 않고 `EXPIRED`를 돌려준다.
+- `processedAt`이 비어 있고 5분 넘게 지난 `WebhookEvent`는 재전송이 오면 다시 처리한다.
+- 운영 환경에서 `PAYPAL_WEBHOOK_ID`는 필수다.
+
+**Plan 4로 넘기는 것**
+- 관리자 대상 이메일 링크가 게스트 경로(`/en/bookings/:id`)를 가리킨다. 관리자 예약 화면이 생기면 바꾼다.
+- 게스트가 신청을 철회해도 호스트에게 메일이 가지 않는다.
+- 금액 불일치로 `FAILED` 처리된 결제는 자동 환불되지 않고 운영자 알림도 없다.
+- 결제가 거절(declined)된 뒤 PayPal 결제 흐름을 다시 시작하지 않는다.
+- 기한 지난 예약을 철회하면 `DEADLINE_PASSED`를 돌려주지만 화면을 새로 고치지 않아 이전 상태가 남아 보인다(`withdrawBookingAction`에 `refresh()` 추가).
+- 테스트 보강: PayPal provider 단위 테스트, 크론 인증 분기, 크론 E2E의 약한 단언, 키 없는 운영 환경의 예약 상세 화면(I3).
+- 알 수 없는 법률 문서 slug가 200(noindex)으로 응답한다. 404로 바꾼다.
+- 헤더의 받은 신청 배지가 개수만 필요한데 행 전체를 읽는다.
+- 운영 환경에서 PayPal 키가 없으면 웹훅이 500으로 응답한다(문서에 적어 둠).
+- 샌드박스에서 확인할 것: 웹훅 서명 검증이 본문 재직렬화에 영향받지 않는지, `docs/operations/paypal-sandbox-checklist.md`의 각 단계.
